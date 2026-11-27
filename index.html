@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -191,6 +191,9 @@
   #bar a{color:#fff;text-decoration:none;font-weight:800}
   #app{position:fixed;top:32px;left:0;width:100%;height:calc(100% - 32px);border:0;display:none;background:#fff}
   #app.full{top:0;height:100%}
+  /* v6：先に開いておく休み・シフト（見えない所に置く。押したら .on で前に出す） */
+  #pre{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden;pointer-events:none;z-index:-1}
+  #pre.on{visibility:visible;pointer-events:auto;z-index:8}
   #wait{display:none;text-align:center;padding:40px 16px;color:var(--orange)}
 </style>
 </head>
@@ -225,6 +228,7 @@
 <div id="bar"><a href="./">‹ パルナビ</a><span id="barT" style="margin-left:12px;opacity:.85"></span></div>
 <div id="wait">開いています…</div>
 <iframe id="app" title="パルナビ"></iframe>
+<iframe id="pre" title="休み・シフト" tabindex="-1" aria-hidden="true"></iframe>
 <div class="dialog" id="dlg" hidden><div id="dlgBody"></div></div>
 
 <script>
@@ -312,6 +316,7 @@ function flash(t){
 
 function showLogin(msg, no){
   me = null; FEED = null; if (timer) { clearInterval(timer); timer = null; }
+  if (pre.at) { pre.at = 0; pre.loaded = false; var pf = $('pre'); if (pf) { pf.onload = null; pf.src = 'about:blank'; } }   // v6：ログアウト・日付が変わったら、先に開いたシフトも捨てる
   $('who').textContent = ''; $('bnav').hidden = true; closeFlow(true);
   show('<div class="col">' +
     '<div class="logo"><img src="apple-touch-icon.png" alt=""><h1>パルナビ</h1><p class="lead">社員番号と暗証番号を入れてください</p></div>' +
@@ -571,9 +576,10 @@ function shiftAct(body){
 function loadShiftFeed(){
   if (!me || !usesFeed(me)) return;
   var my = ++feedBusy;
-  shiftAct({ act: 'home' }).then(function () {}).catch(function (e) {
+  shiftAct({ act: 'home' }).then(function () { preKick(); }).catch(function (e) {
     if (my !== feedBusy || String(e && e.message) === 'relogin') return;
     if (!FEED) { feedState = 'down'; drawFeed(); }
+    preKick();
   });
 }
 function bindHome(){
@@ -626,7 +632,50 @@ function alertMsg(m){
   $('yes2').onclick = closeDialog;
 }
 // システムを開く。view＝カードから決まった画面を開くとき（v=day&d=…など）。from＝ナビ／一覧（どちらから押したかは本番で数える＝13.⑭。今は記録しない）
-function openApp(k, view, from){ location.href = './?go=' + k + (view ? '&' + view : ''); }
+function openApp(k, view, from){
+  if (k === 'shift' && !view && preShow()) return;   // v6：先に開いてあれば、それを見せる（読み直さない）
+  location.href = './?go=' + k + (view ? '&' + view : '');
+}
+
+// ===== v6（【シフト】30-01 2026-11-28）：休み・シフトを先に開いておく =====
+// なぜ：シフトを押してから中身が出るまで約5秒かかっていた（毎回、ページを読み直してからGoogleのシフトを開いていたため）。
+// ホームを開いたら見えない所でシフトを開いておき、押したら前に出すだけにする。開いてから5分を過ぎたものは使わず、今までどおり開く。
+// カードから決まった画面（日別・メッセージなど）を開くときは今までどおり（その画面を指定して開くため）。
+var PRE_MAX = 5 * 60000;
+var pre = { at: 0, loaded: false, shown: false };
+function preStart(){
+  var f = $('pre'), app = appOf('shift'), sv = loadIn();
+  if (!f || !app || !app.url || !me || !sv || !sv.tok || pre.shown) return;
+  if (myApps(me).indexOf(app) < 0) return;   // シフトのボタンがない人は開かない
+  pre.at = Date.now(); pre.loaded = false;
+  f.onload = function () { pre.loaded = true; if (pre.shown) $('wait').style.display = 'none'; };
+  f.src = app.url + (app.url.indexOf('?') < 0 ? '?' : '&') + 'tok=' + encodeURIComponent(sv.tok);
+}
+function preFresh(){ return pre.at && Date.now() - pre.at < PRE_MAX; }
+// 予定が届いてから開く（同じ人のGoogleの処理を同時に2つ動かさない＝朝に皆が開いても混み合わないため）。新しいものがあれば開き直さない
+function preKick(){ if (!pre.shown && !preFresh()) preStart(); }
+function preShow(){
+  var f = $('pre');
+  if (!f || !pre.at || !preFresh() || FL) return false;
+  pre.shown = true;
+  try { history.pushState({ pal: 'shift' }, '', './?go=shift'); } catch (e) {}
+  $('head').style.display = 'none'; $('menu').style.display = 'none'; $('bnav').hidden = true;
+  if (!pre.loaded) { $('wait').style.display = 'block'; $('wait').style.color = appOf('shift').col; }
+  f.classList.add('on'); f.removeAttribute('aria-hidden'); f.removeAttribute('tabindex');
+  window.scrollTo(0, 0);
+  return true;
+}
+// 戻る（スマホの戻るボタン）でホームに戻ったとき：ホームを出し直し、シフトは新しく開き直しておく
+function preHide(){
+  var f = $('pre');
+  pre.shown = false;
+  f.classList.remove('on'); f.setAttribute('aria-hidden', 'true'); f.setAttribute('tabindex', '-1');
+  $('wait').style.display = 'none';
+  $('head').style.display = ''; $('menu').style.display = 'block';
+  if (me) { $('bnav').hidden = false; loadShiftFeed(); }
+  preStart();
+}
+window.addEventListener('popstate', function () { if (pre.shown) preHide(); });
 
 // ===== 1件ずつのページ（やることのカードを開いた中。下から1つずつ上がる＝13.⑧） =====
 var FL = null;   // { k, done:[行], skip:[後ろに回した順], hide:[この回で検討中にしたもの], busy, err, single, d }
@@ -754,7 +803,7 @@ document.addEventListener('click', function (e) {
     var kx = itemKey(x); flowDo({ act: 'hold', ids: x.ids }, x.name + 'さん（' + x.md + '）検討中（やることに残ります）', true, function () { FL.hide.push(kx); drawFlow(); }); });
 });
 // 画面に戻ってきたら（ほかのアプリから戻った・スマホを開き直した）、予定とやることを新しくする
-document.addEventListener('visibilitychange', function () { if (!document.hidden && me && !FL) loadShiftFeed(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && me && !FL && !pre.shown) loadShiftFeed(); });
 
 // ===== はじまり =====
 var q = location.search;
@@ -783,7 +832,7 @@ if (/[?&]a=1/.test(q)) {
     else {
       // 今日の印があれば番号を聞かずにホームを出し、裏で名簿とシフトを確かめる（2つは同時に聞く）
       showHome(saved);
-      loadShiftFeed();
+      loadShiftFeed();   // v6：予定が届いたあとで、休み・シフトを先に開いておく（preKick）
       call({ act: 'check', tok: saved.tok }).then(function (r) {
         if (r && r.ok) {
           var nv = { name: r.name, apps: r.apps, admin: !!r.admin, post: !!r.post, os: r.os || [] };
