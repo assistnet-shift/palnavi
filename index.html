@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -71,6 +71,10 @@
   .prow .warn{font-size:12.5px;color:var(--red);font-weight:700;margin-top:3px;line-height:1.35}
   .prow .pb{flex:none;border:none;border-radius:10px;padding:10px 12px;font-family:var(--round);font-size:15px;font-weight:800;background:var(--red);color:#fff;min-height:44px}
   .prow .pb.w{background:#fff;color:var(--shift);border:2px solid var(--shift)}
+  .prow .what .by{display:block;font-size:12px;font-weight:800;color:var(--shift)}
+  .typ{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.typ span{flex-basis:100%;font-size:13px}
+  .typ button{flex:1;min-height:44px;border-radius:10px;border:2px solid #9e958a;background:#fff;color:#5d554b;font-family:var(--round);font-size:15px;font-weight:800}
+  .typ button.on{background:#9e958a;color:#fff}.typ small{flex-basis:100%}
   .prow.red{background:#FFF1F0}
   .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;font-weight:700;vertical-align:1px;white-space:nowrap}
   .tag.grn{background:var(--shift);color:#fff}
@@ -353,7 +357,11 @@ function punchHTML(){
 }
 
 // ===== 今日と明日の予定（シフトから。13.②③） =====
-var WISH = { ouen: '応援OK（店は田知本さんが決めます）', yukyu: '有給（あなたが選びました）', yasumi: '休み（あなたが選びました）', junkai: '巡回（本間さんに連絡を入れてください）' };
+// v5（シフト第10.9版・17-43⑥改）：選ぶのは「出勤できます」「休みを希望します」の2つだけ（あくまで希望。巡回・応援・休みは担当の人が決める）
+var WISH = { kanou: '出勤できます', kibou: '休みを希望します', ouen: '出勤できます', yukyu: '休みを希望します', yasumi: '休みを希望します', junkai: '出勤できます' };
+function wishLine(k){ var who = (FEED && FEED.contact) || '担当の人'; return esc(WISH[k] || '') + '<small>' + (k === 'kibou' || k === 'yukyu' || k === 'yasumi' ? '休みかどうかは' : '行き先（巡回・応援など）は') + esc(who) + 'が決めます。当日までに変わることがあります</small>'; }
+// 公休か有給か（17-43⑦改）：休みに決まった日の当日から、本人だけが選ぶ。選ばなければ公休。あとから変えられる
+function typHTML(t){ return '<div class="typ"><span>公休か有給か</span>' + ['公休', '有給'].map(function (k) { return '<button type="button" class="' + (t.type === k ? 'on' : '') + '" data-rtype="' + esc(t.id) + '" data-k="' + k + '">' + k + (t.type === k ? ' ✓' : '') + '</button>'; }).join('') + '<small>選ばなければ公休です。あとから変えられます</small></div>'; }
 function dayCell(r){ var p = r.md.split('（'); return '<div class="day"><b>' + esc(r.day) + '</b><span>' + esc(p[0]) + '<br>（' + esc(p[1] || '') + '</span></div>'; }
 function timeOf(p){ return p.start && p.end ? p.start + '〜' + p.end + (p.hours ? '（' + p.hours + '時間）' : '') : (p.junkai ? '4時間' : ''); }
 function planRow(r){
@@ -363,13 +371,14 @@ function planRow(r){
     b = '<button type="button" class="pb" data-ack="' + esc(r.cancel.row) + '">確認しました</button>';
   } else if (r.plan) {
     var p = r.plan;
-    w = (p.chg ? '<span class="chg">変更 ' + esc(p.chg.at) + '　' + esc(p.chg.from) + ' → ' + esc(p.store) + '</span>' : '') +
+    w = (p.by ? '<span class="by">' + esc(p.by) + 'さんからのお知らせ</span>' : '') + (p.chg ? '<span class="chg">変更 ' + esc(p.chg.at) + '　' + esc(p.chg.from) + ' → ' + esc(p.store) + '</span>' : '') +
       (p.junkai ? '巡回<small>本間さんに連絡を入れてください　' + esc(timeOf(p)) + '</small>' : esc(p.store) + '<small>' + esc(timeOf(p)) +
-      (p.ouen ? '　応援' + (p.partner && p.partner.length ? '（担当の' + esc(p.partner.join('・')) + 'さんと2人）' : '') : '') + '</small>');
-    b = p.needAck && !p.ack ? '<button type="button" class="pb" data-ack="' + esc(p.row) + '">了解する</button>' : (p.needAck ? '<span class="tag grn">了解</span>' : '');
+      (p.ouen ? '　応援' + (p.partner && p.partner.length ? '（担当の' + esc(p.partner.join('・')) + 'さんと2人）' : '') : '') + '</small>') +
+      (p.by && (p.junkai || p.ouen) ? '<small>当日までに変わることがあります</small>' : '');
+    b = p.needAck && !p.ack ? '<button type="button" class="pb" data-ack="' + esc(p.row) + '">' + (p.by && (p.junkai || p.ouen) ? '了解しました' : '了解する') + '</button>' : (p.needAck ? '<span class="tag grn">了解</span>' : '');
   } else if (r.choose) {
     if (r.choose.wish) {
-      w = esc(WISH[r.choose.wish] || '') + '<small>当日までに変わることがあります</small>';
+      w = wishLine(r.choose.wish);
       b = '<button type="button" class="pb w" data-choose="' + esc(r.d) + '">変える</button>';
     } else {
       red = !!r.choose.late;
@@ -377,8 +386,8 @@ function planRow(r){
         : '<small>' + esc(r.choose.until) + '時までに選んでください</small>');
       b = '<button type="button" class="pb" data-choose="' + esc(r.d) + '">どうしますか？</button>';
     }
-  } else if (r.wish) { w = esc(WISH[r.wish] || ''); }
-  else if (r.off) { w = 'お休み'; b = '<span class="tag gry">' + esc(r.off) + '</span>'; }
+  } else if (r.wish) { w = wishLine(r.wish); }
+  else if (r.off) { w = 'お休み' + (r.typ ? typHTML(r.typ) : ''); b = r.typ ? '' : '<span class="tag gry">' + esc(r.off) + '</span>'; }
   else if (r.usual) { w = esc(r.usual.store) + '<small>' + esc(r.usual.start && r.usual.end ? r.usual.start + '〜' + r.usual.end : '') + '</small>'; b = '<span class="tag gry">いつもの店</span>'; }
   else if (r.none || r.nowork) w = 'この日は出勤の予定はありません';
   else if (r.yet) w = 'まだ届いていません<small>行き先が決まったら、ここに出ます</small>';
@@ -584,6 +593,15 @@ function bindHome(){
       }).catch(function (e) { if (String(e.message) !== 'relogin') { alertMsg('つながりませんでした。電波のよい所で、もう一度押してください。'); drawFeed(); } });
     };
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rtype]'), function (b) {
+    b.onclick = function () {   // v5：公休か有給か（窓は出さない。あとから変えられる）
+      if (b.classList.contains('on')) return;
+      b.disabled = true;
+      shiftAct({ act: 'rtype', row: b.getAttribute('data-rtype'), type: b.getAttribute('data-k') }).then(function (r) {
+        if (r.ok) flash(r.msg || '変えました'); else { alertMsg(r.msg); drawFeed(); }
+      }).catch(function (e) { if (String(e.message) !== 'relogin') { alertMsg('つながりませんでした。電波のよい所で、もう一度押してください。'); drawFeed(); } });
+    };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-choose]'), function (b) {
     b.onclick = function () { openChoose(b.getAttribute('data-choose')); };
   });
@@ -636,14 +654,13 @@ function fbtn(cls, act, t, s){ return '<button type="button"' + (cls ? ' class="
 function chooseHTML(){
   var r = FEED && FEED.days ? FEED.days.filter(function (x) { return x.d === FL.d; })[0] : null, c = r && r.choose;
   if (!c) { setTimeout(function () { closeFlow(); }, 0); return ''; }
+  var who = (FEED && FEED.contact) || '担当の人';
   var h = '<div class="fcur"><div class="fday">' + esc(r.day + ' ' + r.md) + '</div><div class="fbig">行き先がありません。<br>どうしますか？</div>' +
-    '<div class="fsm">' + esc(c.until) + '時までに選んでください。当日までに変わることがあります。</div>' +
+    '<div class="fsm">' + esc(c.until) + '時までに選んでください。選ぶのは希望です。巡回・応援・休みは' + esc(who) + 'が決めて、決まったらここに出ます。</div>' +
     (c.late && !c.wish ? '<div class="warn">締め切り（' + esc(c.until) + '時）を過ぎています。いまからでも選べます。</div>' : '') +
     (c.wish ? '<div class="finfo">いま選んでいるもの：<b>' + esc(WISH[c.wish]) + '</b></div>' : '') + '<div class="fbtns">';
-  h += fbtn('', 'ouen', '応援に行ける', '人が足りないお店に行きます（行き先は田知本さんが決めます）');
-  h += fbtn('sub', 'yukyu', '有給を取る', '有給休暇を使って休みます');
-  h += fbtn('sub', 'yasumi', '休む', '有給を使わずに休みます');
-  if (c.junkai) h += fbtn('sub', 'junkai', '巡回に行く', 'お店を回ります（4時間・手当あり）');
+  h += fbtn('', 'kanou', '出勤できます', '巡回か、どこへ応援かは' + esc(who) + 'が決めます');
+  h += fbtn('sub', 'kibou', '休みを希望します', '公休か有給かは、休みに決まってから当日の朝に選びます');
   return h + fbtn('gray', 'home', 'もどる（あとで選ぶ）', FL.backLabel ? FL.backLabel.replace(/へ$/, '') + 'に戻ります' : 'ホームに戻ります') + '</div></div>';
 }
 function drawFlow(){
@@ -719,11 +736,9 @@ document.addEventListener('click', function (e) {
   var f = b.getAttribute('data-f');
   if (f === 'home') return closeFlow();
   if (FL.k === 'choose') {
-    var L = { ouen: '応援に行ける', yukyu: '有給を取る', yasumi: '休む', junkai: '巡回に行く' }, r = FEED.days.filter(function (x) { return x.d === FL.d; })[0];
-    var go = function () { flowDo({ act: 'choose', d: FL.d, kind: f }, '', false, function () { closeFlow(); }); };
-    if (!L[f]) return;
-    if (f === 'ouen') return go();
-    return ask(esc(r ? r.md : '') + 'は<br>' + (f === 'yukyu' ? '有給を取ります' : f === 'yasumi' ? '休みます（有給は使いません）' : '巡回に行きます') + '。よいですか？', '当日までに変わることがあります。', go);
+    // v5：2つとも希望なので確かめの窓は出さない（何度でも選び直せる）
+    if (f !== 'kanou' && f !== 'kibou') return;
+    return flowDo({ act: 'choose', d: FL.d, kind: f }, '', false, function () { closeFlow(); });
   }
   var list = curItems(), x = list[0]; if (!x) return;
   if (f === 'skip') { FL.skip = FL.skip.filter(function (s) { return s !== itemKey(x); }); FL.skip.push(itemKey(x)); return drawFlow(); }
