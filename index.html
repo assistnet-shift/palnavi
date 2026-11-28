@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -816,7 +816,22 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 // ===== はじまり =====
 var q = location.search;
-if (/[?&]a=1/.test(q)) {
+var pq = q.match(/[?&]print=(week2|month)/);
+if (pq) {
+  // v8（11/28 社長）：休み・シフトの印刷。パルナビのページの中で出すので、Googleの帯が印刷に出ず、iPhoneでも［印刷する］が効く
+  var psv = loadIn(), pd = (q.match(/[?&]d=([0-9-]*)/) || [])[1] || '';
+  var pmsg = function (t) { document.body.innerHTML = '<p style="font-size:18px;padding:24px;font-family:sans-serif">' + t + '</p>'; };
+  if (!psv) pmsg('パルナビにログインしてから、休み・シフトの［印刷］を押してください。');
+  else {
+    pmsg('印刷の表を作っています…');
+    post(shiftUrl(), { act: 'print', kind: pq[1], d: pd, tok: psv.tok }).then(function (r) {
+      if (!r || !r.ok || !r.html) { pmsg((r && r.msg) || '表を作れませんでした。休み・シフトから開き直してください。'); return; }
+      document.open();
+      document.write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (pq[1] === 'month' ? '休み一覧（1か月）' : '休みとヘルプ（2週間）') + '</title></head><body>' + r.html + '</body></html>');
+      document.close();
+    }).catch(function () { pmsg('つながりませんでした。少し待ってからもう一度開いてください。'); });
+  }
+} else if (/[?&]a=1/.test(q)) {
   // 配るURL：追加のしかたを出し、アドレスは「?a=1」なしに戻す（ホーム画面にはパルナビが開く形で保存される）
   $('guide').style.display = 'block';
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
