@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -377,7 +377,7 @@ function planRow(r){
   } else if (r.plan) {
     var p = r.plan;
     w = (p.by ? '<span class="by">' + esc(p.by) + 'さんからのお知らせ</span>' : '') + (p.chg ? '<span class="chg">変更 ' + esc(p.chg.at) + '　' + esc(p.chg.from) + ' → ' + esc(p.store) + '</span>' : '') +
-      (p.junkai ? '巡回<small>本間さんに連絡を入れてください　' + esc(timeOf(p)) + '</small>' : esc(p.store) + '<small>' + esc(timeOf(p)) +
+      (p.junkai ? '巡回<small>' + esc((FEED && FEED.junkaiTel) || '本間') + 'さんに連絡を入れてください　' + esc(timeOf(p)) + '</small>' : esc(p.store) + '<small>' + esc(timeOf(p)) +
       (p.ouen ? '　応援' + (p.partner && p.partner.length ? '（担当の' + esc(p.partner.join('・')) + 'さんと2人）' : '') : '') + '</small>') +
       (p.by && (p.junkai || p.ouen) ? '<small>当日までに変わることがあります</small>' : '');
     b = p.needAck && !p.ack ? '<button type="button" class="pb" data-ack="' + esc(p.row) + '">' + (p.by && (p.junkai || p.ouen) ? '了解しました' : '了解する') + '</button>' : (p.needAck ? '<span class="tag grn">了解</span>' : '');
@@ -421,7 +421,9 @@ var CARD = {
   leave:  { name: '休みの申請', line: function (c) { var h = c.items.filter(function (x) { return x.hold; }).length;
             return '休みの申請 承認待ち ' + c.items.length + '件' + (h ? '<span class="hd">（うち検討中 ' + h + '件）</span>' : ''); } },
   chat:   { name: 'メッセージ', line: function (c) { return 'メッセージ ' + c.items.length + '人（' + c.items.map(function (x) { return x.name; }).join('・') + '）'; } },
-  first:  { name: '初めての店', line: function (c) { return c.items.length === 1 ? c.items[0].name + 'さんが初めて' + c.items[0].store + 'に入りました' : '初めての店 ' + c.items.length + '件'; } }
+  first:  { name: '初めての店', line: function (c) { return c.items.length === 1 ? c.items[0].name + 'さんが初めて' + c.items[0].store + 'に入りました' : '初めての店 ' + c.items.length + '件'; } },
+  // v7（シフト第10.9d版・17-45）：巡回のカード。巡回の連絡係（今は本間さん）に。社長には見るだけ（view）
+  junkai: { name: '巡回', line: function (c) { return '巡回 ' + c.items.map(function (x) { return x.day + ' ' + x.name + 'さん'; }).join('・') + (c.view ? '（' + (c.tel || '連絡係') + 'さんが連絡）' : ''); } }
 };
 function cardsOf(){ return FEED && FEED.cards ? FEED.cards.filter(function (c) { return CARD[c.k] && c.items.length; }) : []; }
 function todoHTML(){
@@ -697,6 +699,7 @@ function qLine(k, x){
   if (k === 'leave') return '<b>' + esc(x.md) + '</b>　' + esc(x.name) + ' 休み' + (x.hold ? '（検討中）' : '');
   if (k === 'chat') return '<b>' + esc(x.name) + '</b>　' + esc(x.text.slice(0, 24));
   if (k === 'first') return '<b>' + esc(x.name) + '</b>　' + esc(x.store);
+  if (k === 'junkai') return '<b>' + esc(x.day + ' ' + x.md) + '</b>　' + esc(x.name) + 'さん 巡回';
   return '<b>' + esc(x.name || x.md) + '</b>';
 }
 function fbtn(cls, act, t, s){ return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-f="' + act + '"' + (FL.busy ? ' disabled' : '') + '>' + t + (s ? '<small>' + s + '</small>' : '') + '</button>'; }
@@ -758,6 +761,11 @@ function drawFlow(){
     h += '<div class="fday"><small>📞未選択</small>' + esc(x.day + ' ' + x.md) + '</div><div class="fbig">' + esc(x.name) + 'さんが まだ選んでいません</div>' +
       '<div class="fsm">締め切りを過ぎました。電話で聞いて、日別シフトで入れてください。</div>';
     h += '<div class="fbtns">' + fbtn('', 'daily', '日別シフトを開く');
+  } else if (k === 'junkai') {
+    var cj = cardsOf().filter(function (c) { return c.k === 'junkai'; })[0] || {};
+    h += '<div class="fday"><small>巡回' + (cj.view ? '（見るだけ）' : '') + '</small>' + esc(x.day + ' ' + x.md) + '</div><div class="fbig">' + esc(x.name) + 'さん　巡回</div>';
+    if (cj.view) h += '<div class="fsm">' + esc(cj.tel || '連絡係') + 'さんが、回るお店を本人に伝えます。' + (x.done ? '\n伝えました ✓（' + esc(x.done) + '）' : '\nまだ伝えていません') + '</div><div class="fbtns">';
+    else h += '<div class="fsm">回るお店を本人に伝えたら押してください。</div><div class="fbtns">' + fbtn('', 'jdone', '伝えました');
   } else if (k === 'remind') {
     h += '<div class="fday"><small>送り忘れ</small>' + esc(x.day + ' ' + x.md) + '</div><div class="fbig">明日の行き先を まだ送っていません</div>';
     h += '<div class="fbtns">' + fbtn('', 'daily', '日別シフトを開く', '開いたら、下の「送る」を押してください');
@@ -795,6 +803,7 @@ document.addEventListener('click', function (e) {
   if (f === 'reply') { closeFlow(true); return openApp('shift', 'v=chat&s=' + encodeURIComponent(x.sid)); }
   if (f === 'mack') return flowDo({ act: 'mack', row: x.row, d: x.d }, x.name + 'さん（' + x.day + ' ' + x.md + '）了解済み');
   if (f === 'chatdone') return flowDo({ act: 'chatdone', sid: x.sid }, x.name + 'さん 対応済み');
+  if (f === 'jdone') return flowDo({ act: 'junkai', row: x.row }, x.name + 'さん（' + x.day + ' ' + x.md + '）巡回を伝えました');
   if (f === 'add') return flowDo({ act: 'first', row: x.row, add: true }, x.name + 'さん ' + x.store + ' を行ける店に');
   if (f === 'once') return flowDo({ act: 'first', row: x.row, add: false }, x.name + 'さん ' + x.store + ' 今回だけ');
   if (f === 'approve') return ask(esc(x.name) + 'さんの ' + esc(x.md) + ' の休みを<br>承認します。よいですか？', '', function () { flowDo({ act: 'approve', ids: x.ids }, x.name + 'さん（' + x.md + '）承認済み'); });
