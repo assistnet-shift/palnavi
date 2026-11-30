@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.4 2026-11-30（v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.5 2026-11-30（v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -57,8 +57,12 @@
       '.kt-shbody{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}' +
       '.kt-shfoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;flex:none}.kt-shfoot>*{flex:1;width:auto;min-height:50px;font-size:17px}.kt-shfoot .back{flex:0 0 34%}' +
       '.kt-shfoot .primary[disabled]{opacity:.4}' +
-      '.kt-who{display:flex;align-items:center;gap:8px}.kt-who .n{font-family:var(--round);font-weight:800;font-size:19px;white-space:nowrap}.kt-who .s{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '.kt-who input{margin-left:auto;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:6px;width:9.4em;background:#fff;flex:none}' +
+      '.kt-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.kt-who .n{font-family:var(--round);font-weight:800;font-size:19px;white-space:nowrap}.kt-who .s{font-size:14px;color:var(--sub)}' +
+      /* v1.5（11/30 社長）：触れる所は青い枠・変えた所はオレンジ（どの画面も同じ） */
+      '.kt-pl input[type=date]{font:inherit;font-size:17px;width:100%;height:44px;border-radius:10px;background:#fff;padding:0 8px;box-sizing:border-box}' +
+      '.kt-tap,.kt-tt input[type=time],.kt-pl select,.kt-why button{border:2px solid #3b7bd8 !important}' +
+      '.kt-tt .v.ed.chg input,.kt-pl select.chg,.kt-why button.on{border-color:#e8964a !important}' +
+      '.kt-ask{margin:6px 0 0;font-family:var(--round);font-weight:800;font-size:19px;color:#1f5fbf}' +
       '.kt-tt{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:4px}' +
       '.kt-tt .h{font-size:14px;font-weight:800;text-align:center}.kt-tt .l,.kt-pl .l{font-size:12px;color:var(--sub);display:flex;align-items:center}.kt-tt .l b{color:var(--ink);font-size:14px}' +
       '.kt-tt .v{border-radius:10px;text-align:center;padding:4px 2px;font-weight:800;font-size:17px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;min-height:42px}.kt-tt .v small{font-size:11px}' +
@@ -72,7 +76,7 @@
       '.kt-sum{display:flex;flex-direction:column;gap:6px}.kt-sum div{display:flex;align-items:center;gap:8px;font-size:17px;background:#faf8f4;border-radius:10px;padding:8px 10px}.kt-sum .k{font-size:13px;color:var(--sub);width:3em}.kt-sum s{color:#999}.kt-sum b{background:#ffd9b0;border-radius:6px;padding:0 6px}' +
       '.kt-lb{margin:4px 0 0;font-weight:800}' +
       '.kt-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt-why button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 4px;min-height:48px}' +
-      '.kt-why button.on{border-color:#2f7a5b;background:#e3f0e9;color:#2f7a5b}';
+      '.kt-why button.on{background:#ffd9b0;color:#7a3300}';
     document.head.appendChild(s);
   }
   function api(body){
@@ -344,8 +348,9 @@
       return bindFix();
     }
     var x = f.info, sd = x.plan, std = sd || {}, ch = fxChanged(f);
-    var who = '<div class="kt-who"><span class="n">' + esc(x.name) + 'さん</span><span class="s">' + esc(sd ? sd.store : 'シフトなし') + '</span>' +
-      '<input type="date" id="ktD" value="' + f.d + '" max="' + iso(today()) + '"></div>';
+    // v1.5（11/30 社長）：日付は下の行に分ける（お店の名前が日付に隠れないように）
+    var who = '<div class="kt-who"><span class="n">' + esc(x.name) + 'さん</span><span class="s">' + esc(sd ? sd.store : 'シフトなし') + '</span></div>' +
+      '<div class="kt-pl"><span class="l">日付</span><input type="date" id="ktD" class="kt-tap" value="' + f.d + '" max="' + iso(today()) + '"></div>';
     if (f.step === 1) {
       var gi = gapOf('in', std.start, f.baseIn), go = gapOf('out', std.end, f.baseOut);
       var ed = function (id, v, c, def) { return '<span class="v ed' + (c ? ' chg' : '') + '"><input type="time" step="60" id="' + id + '" value="' + esc(v || '') + '" data-def="' + esc(def || '10:00') + '"></span>'; };
@@ -370,7 +375,7 @@
       var row = function (k, a, v) { return '<div><span class="k">' + k + '</span><s>' + esc(a) + '</s> → <b>' + esc(v) + '</b></div>'; };
       var sum = '<div class="kt-sum">' + (ch.i ? row('出勤', f.baseIn ? hmS(f.baseIn) : 'なし', hmS(f.inT)) : '') + (ch.o ? row('退勤', f.baseOut ? hmS(f.baseOut) : 'なし', hmS(f.outT)) : '') +
         (ch.w ? row('場所', f.baseWhere || 'なし', f.where) : '') + '</div>';
-      sheet(who + sum + '<p class="kt-lb">理由</p><div class="kt-why">' + R.map(function (y, i) { return '<button type="button" data-kty="' + i + '" class="' + (f.why === y ? 'on' : '') + '">' + esc(y) + '</button>'; }).join('') + '</div>',
+      sheet(who + sum + '<p class="kt-ask">理由を選んでください</p><div class="kt-why">' + R.map(function (y, i) { return '<button type="button" data-kty="' + i + '" class="' + (f.why === y ? 'on' : '') + '">' + esc(y) + '</button>'; }).join('') + '</div>',
         '<button type="button" class="sec back" id="ktBack">◀ 戻る</button><button type="button" class="primary" id="ktGo"' + (f.why ? '' : ' disabled') + '>' + (f.why ? 'この時間で直す' : '理由を選ぶ') + '</button>');
     }
     bindFix();
