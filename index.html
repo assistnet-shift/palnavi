@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v9（11/30 【勤怠】15-02：打刻を本物に＝勤怠の「試す」の○の人だけ・体調と身だしなみ・管理のホーム（シフト担当・マネージャー・社長）・時間を直す。中身は kintai.js） 2026-11-30 ／ v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -231,7 +231,10 @@
 <iframe id="pre" title="休み・シフト" tabindex="-1" aria-hidden="true"></iframe>
 <div class="dialog" id="dlg" hidden><div id="dlgBody"></div></div>
 
+<script src="kintai.js?v=2"></script>
 <script>
+// ===== 勤怠（パルナビ編）のプログラムのURL。空のあいだは今までどおり見本の打刻（v9・【勤怠】15-02）=====
+var KINTAI_URL = 'https://script.google.com/macros/s/AKfycbwE38Pa0hp-TcLK5CDJx4fYiRa_X8-l6OYuF7emAfSZSxthN71ERwEPxeeDw6E1LBbe/exec';
 // ===== 共通マスター（名簿・全体お知らせを書く画面）のURL。管理の人・書ける人だけにボタンを出す。中でもう1回番号を入れる =====
 var MASTER_URL = 'https://script.google.com/macros/s/AKfycbySy2ndCXyQussdKK6J9utTouq2NgVhcxQ59lvCKnzDVbgujEm95bgj2jp4vm80ATNw/exec';
 // ===== パルナビ本体（ログインを受け付けるGoogleのプログラム）のURL =====
@@ -335,7 +338,7 @@ function showLogin(msg, no){
     call({ act: 'login', no: no, pin: pin }).then(function (r) {
       if (!r || !r.ok) return showLogin((r && r.msg) || 'うまくいきませんでした。もう一度押してください。', no);
       var v = { tok: r.tok, d: r.d, no: r.no || no, name: r.name, apps: r.apps, admin: !!r.admin, post: !!r.post, os: r.os || [] };
-      saveIn(v); punch = { inT: null, outT: null }; showHome(v); loadShiftFeed();
+      saveIn(v); punch = { inT: null, outT: null }; showHome(v); loadShiftFeed(); if (window.KT) KT.load();
     }).catch(function () {
       showLogin('つながりませんでした。電波のよい所で、もう一度押してください。', no);
     });
@@ -355,6 +358,7 @@ function todayPlace(){
   return '';
 }
 function punchHTML(){
+  if (window.KT && KT.on()) return KT.punchHTML();   // v9：試しの人は本物の打刻（kintai.js）
   if (punch.outT) return '<button type="button" class="punch done"><span class="msg">今日はおつかれさまでした<small>出勤 ' + punch.inT + '　退勤 ' + punch.outT + '（見本）</small></span></button>';
   if (punch.inT) return '<button type="button" class="punch out" id="pbtn"><span class="msg">出勤 ' + punch.inT + '<small>仕事が終わってから押してください（見本）</small></span><span class="gox">退勤する ›</span></button>';
   var pl = todayPlace();
@@ -531,6 +535,7 @@ function showHome(v){
   $('who').textContent = v.name + 'さん';
   show('<div class="col">' +
     '<div class="dt" id="clock">' + clockHTML() + '</div>' +
+    '<div id="ktBoard"></div>' +   // v9：管理のホーム（シフト担当・マネージャー・社長だけに出る）
     '<div id="punchWrap">' + punchHTML() + '</div>' +
     '<div id="planWrap">' + planHTML() + '</div>' +
     '<section class="board"><div class="bh"><span class="pin"></span>今日の掲示板</div>' +
@@ -554,7 +559,7 @@ function drawFeed(){
   $('planWrap').innerHTML = planHTML();
   $('todoWrap').innerHTML = todoHTML();
   $('appsWrap').innerHTML = appsHTML(me);
-  if (!punch.inT) $('punchWrap').innerHTML = punchHTML();
+  if (!punch.inT || (window.KT && KT.on())) $('punchWrap').innerHTML = punchHTML();
   $('bnav').innerHTML = navHTML(me);
   bindHome();
 }
@@ -586,6 +591,7 @@ function loadShiftFeed(){
 }
 function bindHome(){
   bindInfo();
+  if (window.KT) KT.bind();
   var kb = $('kanriBtn');
   if (kb) kb.onclick = function () { window.open(MASTER_URL, '_blank'); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function (b) {
@@ -618,6 +624,7 @@ function bindHome(){
   });
   var pb = $('pbtn');
   if (pb) pb.onclick = function () {
+    if (window.KT && KT.on()) return KT.press();   // v9：本物の打刻
     var d = jst(), kind = punch.inT ? '退勤' : '出勤';
     ask(md(d) + '（' + WD[d.getDay()] + '）' + hm(d) + '<br>' + kind + 'でよいですか？', '見本なので記録はされません', function () {
       if (punch.inT) punch.outT = hm(d); else punch.inT = hm(d);
@@ -856,7 +863,8 @@ if (pq) {
     else {
       // 今日の印があれば番号を聞かずにホームを出し、裏で名簿とシフトを確かめる（2つは同時に聞く）
       showHome(saved);
-      loadShiftFeed();   // v6：予定が届いたあとで、休み・シフトを先に開いておく（preKick）
+      loadShiftFeed();
+      if (window.KT) KT.load();   // v9：勤怠（試しの人の打刻・管理のホーム）   // v6：予定が届いたあとで、休み・シフトを先に開いておく（preKick）
       call({ act: 'check', tok: saved.tok }).then(function (r) {
         if (r && r.ok) {
           var nv = { name: r.name, apps: r.apps, admin: !!r.admin, post: !!r.post, os: r.os || [] };
