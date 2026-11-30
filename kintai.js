@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.5.1 2026-11-30（v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.5.2 2026-11-30（v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -63,6 +63,7 @@
       '.kt-pl input[type=date]::-webkit-date-and-time-value{text-align:center}' +
       '.kt-tap,.kt-tt input[type=time],.kt-pl select,.kt-why button{border:2px solid #3b7bd8 !important}' +
       '.kt-tt .v.ed.chg input,.kt-pl select.chg,.kt-why button.on{border-color:#e8964a !important}' +
+      '.kt-dv{font-size:17px;padding:6px 2px}' +
       '.kt-ask{margin:6px 0 0;font-family:var(--round);font-weight:800;font-size:19px;color:#1f5fbf}' +
       '.kt-tt{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:4px}' +
       '.kt-tt .h{font-size:14px;font-weight:800;text-align:center}.kt-tt .l,.kt-pl .l{font-size:12px;color:var(--sub);display:flex;align-items:center}.kt-tt .l b{color:var(--ink);font-size:14px}' +
@@ -351,7 +352,9 @@
     var x = f.info, sd = x.plan, std = sd || {}, ch = fxChanged(f);
     // v1.5（11/30 社長）：日付は下の行に分ける（お店の名前が日付に隠れないように）
     var who = '<div class="kt-who"><span class="n">' + esc(x.name) + 'さん</span><span class="s">' + esc(sd ? sd.store : 'シフトなし') + '</span></div>' +
-      '<div class="kt-pl"><span class="l">日付</span><input type="date" id="ktD" class="kt-tap" value="' + f.d + '" max="' + iso(today()) + '"></div>';
+      (f.step === 1 ? '<div class="kt-pl"><span class="l">日付</span><input type="date" id="ktD" class="kt-tap" value="' + f.d + '" max="' + iso(today()) + '"></div>'
+        // v1.5.2（11/30 社長）：理由の画面では日付は黒い字で見るだけ（間違えて変えないように。変えるときは戻る）。青い枠は理由のボタンだけ
+        : '<div class="kt-pl"><span class="l">日付</span><b class="kt-dv">' + f.d.replace(/-/g, '/') + '</b></div>');
     if (f.step === 1) {
       var gi = gapOf('in', std.start, f.baseIn), go = gapOf('out', std.end, f.baseOut);
       var ed = function (id, v, c, def) { return '<span class="v ed' + (c ? ' chg' : '') + '"><input type="time" step="60" id="' + id + '" value="' + esc(v || '') + '" data-def="' + esc(def || '10:00') + '"></span>'; };
