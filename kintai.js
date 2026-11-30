@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.2 2026-11-30（【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる）
+   版：kintai.js v1.3 2026-11-30（【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -52,11 +52,11 @@
       '.dialog>div.kt-wide{max-width:460px;text-align:left;max-height:88vh;overflow:auto}' +
       '.kt-pick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}' +
       '.kt-pick button{font:inherit;font-size:16px;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}' +
-      '.kt-ft{width:100%;border-collapse:collapse;font-size:15px}.kt-ft th,.kt-ft td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle}' +
+      '.kt-ft{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}.kt-ft th,.kt-ft td{border:1px solid var(--line);padding:6px 4px;text-align:center;vertical-align:middle;overflow:hidden;word-break:break-all}' +
       '.kt-ft th.l{text-align:left;font-size:13px}.kt-ft tr.fx td,.kt-ft tr.fx th{background:#eceeec;color:#555}' +
       '.kt-ft td.ok{background:#dff2e7;color:#1e5c42}.kt-ft td.ng{background:#fff3c4;color:#7a5a00}.kt-ft td.miss{background:#fbe5e2;color:#c2392b}' +
       '.kt-ft td.chg{background:#ffd9b0;outline:2px solid #e8964a;outline-offset:-2px}.kt-ft small{display:block;font-size:12px;font-weight:700}' +
-      '.kt-ft select,.kt-ft input[type=time]{font:inherit;font-size:17px;padding:4px;max-width:100%}' +
+      '.kt-ft select,.kt-ft input[type=time]{font:inherit;font-size:16px;padding:4px 2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}.kt-ft input[type=time]{-webkit-appearance:none;appearance:none;text-align:center;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:40px}' +
       '.kt-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt-why button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 6px}' +
       '.kt-why button.on{border-color:#2f7a5b;background:#e3f0e9;color:#2f7a5b}';
     document.head.appendChild(s);
@@ -148,6 +148,10 @@
         if (r.phones) S.me.phones = r.phones;
         save(); KT.draw();
         if (r.diff) return diffDlg(r);
+        if (r.away) {   // 退勤は受け付けたうえで、場所だけ気をつけてもらう（11/30 社長：警告で止めず、はっきり見えるように）
+          dialog('<p class="big" style="font-size:18px">' + esc(r.msg) + '</p><p style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#fbe5e2;color:#c2392b;font-weight:800">お店から離れた場所で押しています。次からは、お店で押してください。</p><button type="button" class="primary" id="ktOk">わかりました</button>');
+          $('ktOk').onclick = closeDialog; if (KT.admin()) KT.loadBoard(); return;
+        }
         flash(r.msg);
         if (r.kind === '出勤' && r.needCheck) setTimeout(openCheck, 900);
         if (KT.admin()) KT.loadBoard();
@@ -301,7 +305,7 @@
     var x = f.info, std = x.plan || {};
     var gi = gapOf('in', std.start, x.in && x.in.at), go = gapOf('out', std.end, x.out && x.out.at), ci = f.inT !== f.baseIn, co = f.outT !== f.baseOut;
     var aft = function (id, v, ch) { return '<td class="' + (ch ? 'chg' : '') + '">' + (edit ? tsel(id, v) : '<b>' + hmS(v) + '</b>') + (ch ? '<small>直します</small>' : '<small style="font-weight:400;color:#888">そのまま</small>') + '</td>'; };
-    return '<table class="kt-ft"><tr><th></th><th>出勤</th><th>退勤</th></tr>' +
+    return '<table class="kt-ft"><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><tr><th></th><th>出勤</th><th>退勤</th></tr>' +
       '<tr class="fx"><th class="l">決まっている時間<small style="font-weight:400">見るだけ</small></th><td>' + (hmS(std.start) || '―') + '</td><td>' + (hmS(std.end) || '―') + '</td></tr>' +
       '<tr><th class="l">本人が押した時刻</th><td class="' + gi.c + '">' + (x.in && x.in.at ? hmS(x.in.at) : 'なし') + '<small>' + gi.t + '</small></td><td class="' + go.c + '">' + (x.out && x.out.at ? hmS(x.out.at) : 'なし') + '<small>' + go.t + '</small></td></tr>' +
       '<tr><th class="l">直した後</th>' + aft('ktIn', f.inT, ci) + aft('ktOut', f.outT, co) + '</tr></table>' + placeTable(f, edit);
@@ -312,10 +316,10 @@
     if (!x.in) return '<p class="small">出勤の記録がないので、場所は直せません（時刻を入れて直すと、シフトのお店で記録されます）。</p>';
     var diff = sd && x.in.where && x.in.where !== sd.store;
     var opt = (x.stores || []).map(function (n) { return '<option' + (n === f.where ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
-    return '<table class="kt-ft" style="margin-top:8px"><tr><th></th><th>出勤した場所</th></tr>' +
-      '<tr class="fx"><th class="l">シフトのお店<small style="font-weight:400">見るだけ</small></th><td>' + esc(sd ? sd.store : 'シフトなし') + '</td></tr>' +
-      '<tr><th class="l">押した場所</th><td class="' + (diff || !x.in.where ? 'ng' : 'ok') + '">' + esc(x.in.where || 'なし') + '<small>' + esc(x.in.res || '') + '</small></td></tr>' +
-      '<tr><th class="l">直した後</th><td class="' + (cw ? 'chg' : '') + '">' + (edit ? '<select id="ktW"><option value="">（そのまま）</option>' + opt + '</select>' : '<b>' + esc(f.where || 'なし') + '</b>') +
+    return '<table class="kt-ft" style="margin-top:8px"><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><tr><th></th><th colspan="2">出勤した場所</th></tr>' +
+      '<tr class="fx"><th class="l">シフトのお店<small style="font-weight:400">見るだけ</small></th><td colspan="2">' + esc(sd ? sd.store : 'シフトなし') + '</td></tr>' +
+      '<tr><th class="l">押した場所</th><td colspan="2" class="' + (diff || !x.in.where ? 'ng' : 'ok') + '">' + esc(x.in.where || 'なし') + '<small>' + esc(x.in.res || '') + '</small></td></tr>' +
+      '<tr><th class="l">直した後</th><td colspan="2" class="' + (cw ? 'chg' : '') + '">' + (edit ? '<select id="ktW"><option value="">（そのまま）</option>' + opt + '</select>' : '<b>' + esc(f.where || 'なし') + '</b>') +
       (cw ? '<small>直します</small>' : '<small style="font-weight:400;color:#888">そのまま</small>') + '</td></tr></table>';
   }
   function fixLoad(f){
