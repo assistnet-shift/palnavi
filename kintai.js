@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.1 2026-11-30（【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ）
+   版：kintai.js v1.2 2026-11-30（【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -56,7 +56,7 @@
       '.kt-ft th.l{text-align:left;font-size:13px}.kt-ft tr.fx td,.kt-ft tr.fx th{background:#eceeec;color:#555}' +
       '.kt-ft td.ok{background:#dff2e7;color:#1e5c42}.kt-ft td.ng{background:#fff3c4;color:#7a5a00}.kt-ft td.miss{background:#fbe5e2;color:#c2392b}' +
       '.kt-ft td.chg{background:#ffd9b0;outline:2px solid #e8964a;outline-offset:-2px}.kt-ft small{display:block;font-size:12px;font-weight:700}' +
-      '.kt-ft select{font:inherit;font-size:17px;padding:4px}' +
+      '.kt-ft select,.kt-ft input[type=time]{font:inherit;font-size:17px;padding:4px;max-width:100%}' +
       '.kt-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt-why button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 6px}' +
       '.kt-why button.on{border-color:#2f7a5b;background:#e3f0e9;color:#2f7a5b}';
     document.head.appendChild(s);
@@ -295,28 +295,38 @@
     if (kind === 'in') return d <= 0 ? { c: 'ok', t: '時間どおり' } : { c: 'ng', t: d + '分遅れ' };
     return d >= 0 ? { c: 'ok', t: '時間どおり' } : { c: 'ng', t: (-d) + '分早く退勤' };
   }
-  function tsel(id, val){
-    var hh = +(val || '10:00').split(':')[0], mm = (val || '10:00').split(':')[1], h = '<select id="' + id + 'H">';
-    for (var i = 5; i <= 23; i++) h += '<option' + (i === hh ? ' selected' : '') + '>' + i + '</option>';
-    h += '</select>時<select id="' + id + 'M">';
-    for (var j = 0; j < 60; j++) h += '<option' + (pad2(j) === mm ? ' selected' : '') + '>' + pad2(j) + '</option>';
-    return h + '</select>分';
-  }
+  /* 時刻はスマホの時刻の欄（iPhoneは時と分がくるくる回る。真ん中に合わせるだけ）。11/30 社長：選ぶ欄2つ・一覧から探すのは手間 */
+  function tsel(id, val){ return '<input type="time" step="60" id="' + id + '" value="' + esc(val || '10:00') + '">'; }
   function fixTable(f, edit){
-    var x = f.info, std = x.plan || {}, bi = x.in ? x.in.pay : '', bo = x.out ? x.out.pay : '';
-    var gi = gapOf('in', std.start, x.in && x.in.at), go = gapOf('out', std.end, x.out && x.out.at), ci = f.inT !== bi, co = f.outT !== bo;
+    var x = f.info, std = x.plan || {};
+    var gi = gapOf('in', std.start, x.in && x.in.at), go = gapOf('out', std.end, x.out && x.out.at), ci = f.inT !== f.baseIn, co = f.outT !== f.baseOut;
     var aft = function (id, v, ch) { return '<td class="' + (ch ? 'chg' : '') + '">' + (edit ? tsel(id, v) : '<b>' + hmS(v) + '</b>') + (ch ? '<small>直します</small>' : '<small style="font-weight:400;color:#888">そのまま</small>') + '</td>'; };
     return '<table class="kt-ft"><tr><th></th><th>出勤</th><th>退勤</th></tr>' +
       '<tr class="fx"><th class="l">決まっている時間<small style="font-weight:400">見るだけ</small></th><td>' + (hmS(std.start) || '―') + '</td><td>' + (hmS(std.end) || '―') + '</td></tr>' +
       '<tr><th class="l">本人が押した時刻</th><td class="' + gi.c + '">' + (x.in && x.in.at ? hmS(x.in.at) : 'なし') + '<small>' + gi.t + '</small></td><td class="' + go.c + '">' + (x.out && x.out.at ? hmS(x.out.at) : 'なし') + '<small>' + go.t + '</small></td></tr>' +
-      '<tr><th class="l">直した後</th>' + aft('ktIn', f.inT, ci) + aft('ktOut', f.outT, co) + '</tr></table>';
+      '<tr><th class="l">直した後</th>' + aft('ktIn', f.inT, ci) + aft('ktOut', f.outT, co) + '</tr></table>' + placeTable(f, edit);
+  }
+  /* 出勤した場所（11/30 社長）：押した場所とシフトのお店を並べ、管理の側がここで一緒に直す（本人には選ばせない） */
+  function placeTable(f, edit){
+    var x = f.info, sd = x.plan, cw = f.where !== f.baseWhere;
+    if (!x.in) return '<p class="small">出勤の記録がないので、場所は直せません（時刻を入れて直すと、シフトのお店で記録されます）。</p>';
+    var diff = sd && x.in.where && x.in.where !== sd.store;
+    var opt = (x.stores || []).map(function (n) { return '<option' + (n === f.where ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+    return '<table class="kt-ft" style="margin-top:8px"><tr><th></th><th>出勤した場所</th></tr>' +
+      '<tr class="fx"><th class="l">シフトのお店<small style="font-weight:400">見るだけ</small></th><td>' + esc(sd ? sd.store : 'シフトなし') + '</td></tr>' +
+      '<tr><th class="l">押した場所</th><td class="' + (diff || !x.in.where ? 'ng' : 'ok') + '">' + esc(x.in.where || 'なし') + '<small>' + esc(x.in.res || '') + '</small></td></tr>' +
+      '<tr><th class="l">直した後</th><td class="' + (cw ? 'chg' : '') + '">' + (edit ? '<select id="ktW"><option value="">（そのまま）</option>' + opt + '</select>' : '<b>' + esc(f.where || 'なし') + '</b>') +
+      (cw ? '<small>直します</small>' : '<small style="font-weight:400;color:#888">そのまま</small>') + '</td></tr></table>';
   }
   function fixLoad(f){
     waitDlg('読んでいます…');
     api({ act: 'fixget', no: f.no, d: f.d }).then(function (r) {
       if (!r.ok) return alertMsg(r.msg);
       f.info = r; var std = r.plan || {};
-      f.inT = (r.in && r.in.pay) || std.start || '10:00'; f.outT = (r.out && r.out.pay) || std.end || '14:00'; f.why = '';
+      // 「直した後」の最初は本人が押した時刻（11/30 社長：その近くから少し回すだけで済むように）。押していなければ決まっている時間
+      f.baseIn = r.in ? (r.in.at || r.in.pay || '') : ''; f.baseOut = r.out ? (r.out.at || r.out.pay || '') : '';
+      f.inT = f.baseIn || std.start || '10:00'; f.outT = f.baseOut || std.end || '14:00';
+      f.baseWhere = r.in ? (r.in.where || '') : ''; f.where = f.baseWhere; f.why = '';
       f.step = 1; fixDraw();
     }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。'); });
   }
@@ -332,16 +342,16 @@
       h = '<p style="margin:0;font-weight:800">' + esc(x.name) + 'さん' + (sd ? '<span class="small">　' + esc(sd.store) + '</span>' : '') + '</p>' +
         '<label class="small">日付（今日が入っています。押すとカレンダーで別の日に変えられます）<input type="date" id="ktD" value="' + f.d + '" max="' + iso(today()) + '" style="font:inherit;font-size:17px;padding:8px;border:1px solid var(--line);border-radius:10px;width:100%"></label>' +
         (sd ? '' : '<p class="small">この日はシフトの予定がありません。働いていた日なら、そのまま時刻を入れてください。</p>') + fixTable(f, true) +
-        '<p class="small">「直した後」には、いまの記録の時刻が入っています（押していない日は決まっている時間）。直したいほうだけ変えてください。変えた所はオレンジになります。</p>' +
+        '<p class="small">「直した後」には、本人が押した時刻と場所が入っています（押していない日は決まっている時間）。直したい所だけ変えてください。時刻は押すと回して合わせられます。変えた所はオレンジになります。</p>' +
         '<button type="button" class="primary" id="ktNext">次へ</button>';
     } else {
-      var bi = f.info.in ? f.info.in.pay : '', bo = f.info.out ? f.info.out.pay : '', ch = f.inT !== bi || f.outT !== bo;
+      var ch = f.inT !== f.baseIn || f.outT !== f.baseOut || f.where !== f.baseWhere;
       var R = f.info.reasons || [];
       h = '<p style="margin:0;font-weight:800">' + esc(f.info.name) + 'さん　' + Number(f.d.slice(5, 7)) + '/' + Number(f.d.slice(8)) + '</p>' + fixTable(f, false) +
         '<p class="big" style="font-size:17px;text-align:left">理由は？</p><div class="kt-why">' + R.map(function (y, i) { return '<button type="button" data-kty="' + i + '" class="' + (f.why === y ? 'on' : '') + '">' + esc(y) + '</button>'; }).join('') + '</div>' +
         '<p class="small">直すと記録に残ります（元の時刻・直した人・理由）。12月は試しなので、お給料はタイムカードのままです。</p>' +
         '<button type="button" class="primary" id="ktGo"' + (f.why && ch ? '' : ' disabled style="opacity:.5"') + '>この時間で直す</button>' +
-        (!ch ? '<p class="small">時刻がどちらもそのままです。前の画面で直してください。</p>' : !f.why ? '<p class="small">理由を選ぶと押せます。</p>' : '');
+        (!ch ? '<p class="small">時刻も場所もそのままです。前の画面で直してください。</p>' : !f.why ? '<p class="small">理由を選ぶと押せます。</p>' : '');
     }
     var nav = '<div class="row" style="justify-content:space-between">' + (f.step > 0 ? '<button type="button" class="sec" id="ktBack" style="width:auto">◀ 戻る</button>' : '<span></span>') + '<button type="button" class="sec" id="ktCan" style="width:auto">やめる</button></div>';
     dialog('<div class="kt-col">' + h + nav + '</div>');
@@ -357,16 +367,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-ktp]'), function (x) { x.onclick = function () { f.no = x.getAttribute('data-ktp'); f.d = iso(today()); fixLoad(f); }; });
     var dd = $('ktD'); if (dd) dd.onchange = function () { if (dd.value) { f.d = dd.value; fixLoad(f); } };
     ['ktIn', 'ktOut'].forEach(function (id) {
-      var hs = $(id + 'H'), ms = $(id + 'M'); if (!hs) return;
-      var up = function () { var v = pad2(+hs.value) + ':' + ms.value; if (id === 'ktIn') f.inT = v; else f.outT = v; fixDraw(); };
-      hs.onchange = up; ms.onchange = up;
+      var e = $(id); if (!e) return;
+      e.onchange = function () { if (!/^\d{1,2}:\d{2}/.test(e.value)) return; var v = e.value.slice(0, 5); if (id === 'ktIn') f.inT = v; else f.outT = v; fixDraw(); };
     });
+    var w = $('ktW'); if (w) w.onchange = function () { f.where = w.value || f.baseWhere; fixDraw(); };
     on('ktNext', function () { f.step = 2; fixDraw(); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-kty]'), function (x) { x.onclick = function () { f.why = f.info.reasons[+x.getAttribute('data-kty')]; fixDraw(); }; });
     on('ktGo', function () {
-      var bi = f.info.in ? f.info.in.pay : '', bo = f.info.out ? f.info.out.pay : '';
       waitDlg('直しています…');
-      api({ act: 'fix', no: f.no, d: f.d, inT: f.inT !== bi ? f.inT : '', outT: f.outT !== bo ? f.outT : '', why: f.why }).then(function (r) {
+      api({ act: 'fix', no: f.no, d: f.d, inT: f.inT !== f.baseIn ? f.inT : '', outT: f.outT !== f.baseOut ? f.outT : '', where: f.where !== f.baseWhere ? f.where : '', why: f.why }).then(function (r) {
         S.fx = null; var box = $('dlgBody'); if (box) box.className = '';
         if (!r.ok) return alertMsg(r.msg);
         closeDialog(); flash(r.msg); KT.loadBoard();
