@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.5 2026-11-30（v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.5.1 2026-11-30（v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -54,12 +54,13 @@
       '.kt-shtop{background:var(--orange);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none}' +
       '.kt-shtop b{display:block;font-family:var(--round);font-size:20px;line-height:1.15}.kt-shtop small{display:block;font-size:12px;font-weight:500}' +
       '.kt-shtop .x{margin-left:auto;font:inherit;font-size:22px;line-height:1;background:rgba(255,255,255,.25);color:#fff;border:0;border-radius:10px;width:40px;height:40px;flex:none}' +
-      '.kt-shbody{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}' +
+      '.kt-pl>*{min-width:0}.kt-shbody{padding:10px 12px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}' +
       '.kt-shfoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;flex:none}.kt-shfoot>*{flex:1;width:auto;min-height:50px;font-size:17px}.kt-shfoot .back{flex:0 0 34%}' +
       '.kt-shfoot .primary[disabled]{opacity:.4}' +
       '.kt-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.kt-who .n{font-family:var(--round);font-weight:800;font-size:19px;white-space:nowrap}.kt-who .s{font-size:14px;color:var(--sub)}' +
       /* v1.5（11/30 社長）：触れる所は青い枠・変えた所はオレンジ（どの画面も同じ） */
-      '.kt-pl input[type=date]{font:inherit;font-size:17px;width:100%;height:44px;border-radius:10px;background:#fff;padding:0 8px;box-sizing:border-box}' +
+      '.kt-pl input[type=date]{font:inherit;font-size:17px;display:block;width:100%;max-width:100%;min-width:0;height:44px;border-radius:10px;background:#fff;padding:0 8px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}' +   /* v1.5.1：iPhoneで日付の欄が右にはみ出したため */
+      '.kt-pl input[type=date]::-webkit-date-and-time-value{text-align:center}' +
       '.kt-tap,.kt-tt input[type=time],.kt-pl select,.kt-why button{border:2px solid #3b7bd8 !important}' +
       '.kt-tt .v.ed.chg input,.kt-pl select.chg,.kt-why button.on{border-color:#e8964a !important}' +
       '.kt-ask{margin:6px 0 0;font-family:var(--round);font-weight:800;font-size:19px;color:#1f5fbf}' +
