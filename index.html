@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v10（12/2 【シフト】35-03：急な休みの相談＝今日・明日のカードのボタン（電話／先に知らせておく）・カードの下の「ほかの日の急な休み」・田知本さんのホームの一番上に赤い枠のカード・カードの下に「〇月〇日 〇:〇〇 更新」） 2026-12-02 ／ v9（11/30 【勤怠】15-02：打刻を本物に＝勤怠の「試す」の○の人だけ・体調と身だしなみ・管理のホーム（シフト担当・マネージャー・社長）・時間を直す。中身は kintai.js） 2026-11-30 ／ v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v11（12/2 【シフト】35-04：今日と明日のカードを横並び（左 今日・右 明日）・お店は短い名前・14時まで必須はボタンの中・急な休みの相談はお店の情報の下）／v10（12/2 【シフト】35-03：急な休みの相談＝今日・明日のカードのボタン（電話／先に知らせておく）・カードの下の「ほかの日の急な休み」・田知本さんのホームの一番上に赤い枠のカード・カードの下に「〇月〇日 〇:〇〇 更新」） 2026-12-02 ／ v9（11/30 【勤怠】15-02：打刻を本物に＝勤怠の「試す」の○の人だけ・体調と身だしなみ・管理のホーム（シフト担当・マネージャー・社長）・時間を直す。中身は kintai.js） 2026-11-30 ／ v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -94,6 +94,17 @@
   /* 【シフト】35-03：急な休みの相談（シフトの .kyu-* と同じ。直すときは両方） */
   .kyu-b{display:block;width:100%;font:inherit;background:#fff;border:2px solid #b42318;color:#b42318;border-radius:10px;padding:5px 2px;min-height:40px;font-family:var(--round);font-weight:800;font-size:13px;margin-top:2px}
   .kyu-b:active{background:#FBE5E2}
+  /* 【シフト】35-04（12/2 社長・案C）：今日と明日のカードは横並び（左 今日・右 明日）。高さは今の約半分。お店は短い名前・「14時まで必須」はボタンの中・急な休みの相談はお店の情報の下。シフトの予定タブと入口のホームで同じ（直すときは両方） */
+  .hp-two{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+  .hp-two>.hp-card{flex:1 1 0;min-width:0;margin:0!important;padding:7px 9px 6px;display:flex;flex-direction:column}
+  .hp-two .hp-hd{margin-bottom:2px;gap:4px}.hp-two .hp-ttl{display:none}.hp-two .hp-tag{font-size:14px;padding:1px 7px}.hp-two .hp-date{font-size:12.5px}.hp-two .hp-yet{font-size:11px;padding:0 4px;white-space:nowrap}
+  .hp-two .hp-row{display:block;flex:1}.hp-two .hp-dst{font-size:18px;line-height:1.2;margin:0 0 1px!important;display:block;word-break:break-all}.hp-two .hp-tm{display:block;margin:0 0 5px;font-size:13px}
+  .hp-two .hp-r{width:auto}
+  .hp-two .hp-cho,.hp-two .hp-done{min-height:46px;padding:4px;line-height:1.2}
+  .hp-cho small.in-bs{display:block;font-size:11px;color:#9a4d00;font-weight:800;line-height:1.3}.hp-cho.red small.in-bs{color:#8f1c12}
+  .hp-foot{display:flex;flex-direction:column;gap:3px;margin-top:4px}.hp-foot:empty{display:none}
+  .hp-two .hp-foot details{margin:0!important;font-size:12.5px}.hp-two .hp-foot summary{padding:2px 0}
+  .hp-foot .kyu-b{min-height:34px;padding:3px 6px;font-size:13px;width:100%;margin:0}.hp-foot .kyu-sent{margin:0}
   .kyu-sent{border:2px solid #b42318;background:#FBE5E2;color:#8f1c12;border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;line-height:1.35;margin-top:2px}
   .kyu-sent small{display:block;font-weight:700;font-size:10.5px}
   .hp-upd{text-align:right;font-size:12px;color:#6b7a70;font-weight:700;margin:-2px 4px 6px}
@@ -419,7 +430,7 @@ function hpOf(r){
   var x = { date: r.d, slot: r.slot, sent: true };
   if (r.cancel) x.cancel = { id: r.cancel.row, from: r.cancel.from };
   else if (r.plan) { var p = r.plan, a = p.start && p.end ? p.start.split(':') : null, b = a ? p.end.split(':') : null;
-    x.plan = { id: p.row, store: p.store, junkai: p.junkai, start: p.start, end: p.end, hours: p.hours || (a ? Math.round(((+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1])) / 6) / 10 : ''),
+    x.plan = { id: p.row, store: p.store, disp: p.disp, junkai: p.junkai, start: p.start, end: p.end, hours: p.hours || (a ? Math.round(((+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1])) / 6) / 10 : ''),
                ack: p.ack, needAck: p.needAck, ouen: p.ouen, partner: p.partner || [], chg: p.chg, by: p.by || '', noShop: true }; }
   else if (r.off) x.off = { why: r.off, typ: r.typ };
   else if (r.usual) x.usual = r.usual;
@@ -431,7 +442,7 @@ function hpOf(r){
 }
 function hpCard(x){
   var ah = (FEED && FEED.ackHour) || 14, who = (FEED && FEED.contact) || '担当の人', cs = x.choose, tmw = x.slot === 'tomorrow';
-  var NEED = '明日のシフトのため、' + ah + '時まで必須', yet = '';
+  var NEED = ah + '時まで必須', yet = '';   // 【シフト】35-04：横並びで細くなったので短く（案Cの見本どおり）
   var chBtn = function (lbl) { return '<button type="button" class="hp-cho' + (cs && cs.late && !cs.wish ? ' red' : '') + '" data-choose="' + esc(x.date) + '"><b>' + lbl + '</b>' + (cs && !cs.wish ? '<span>' + (cs.late ? ah + '時を過ぎています。いまからでも選べます' : NEED) + '</span>' : '') + '</button>'; };
   var may = '<div class="hp-warn">当日までに変わることがあります。</div>', mid = '', btn = '';
   if (x.cancel) {
@@ -443,7 +454,7 @@ function hpCard(x){
     if (p.junkai) { mid = by + '<b class="hp-dst">巡回</b><span class="hp-tm">' + esc(p.hours) + '時間</span><div class="hp-nt">' + esc((FEED && FEED.junkaiTel) || '本間') + 'さんに連絡を入れてください</div>' + may; if (cs) btn = chBtn('変える'); }
     else {
       mid = (dayChg ? '<div><span class="chgtag">変更 ' + esc(p.chg.at) + '</span><span class="old">' + esc(p.chg.from) + '</span> →</div>' : '')
-        + '<b class="hp-dst">' + esc(p.store) + '</b>' + (p.start ? '<span class="hp-tm">勤務 ' + esc(p.start) + '〜' + esc(p.end) + '（' + esc(p.hours) + '時間）</span>' : '') + (wkChg ? '<span class="wchg">変更</span>' : '')
+        + '<b class="hp-dst">' + esc(p.disp || p.store) + '</b>' + (p.start ? '<span class="hp-tm">' + esc(p.start) + '〜' + esc(p.end) + '</span>' : '') + (wkChg ? '<span class="wchg">変更</span>' : '')
         + (p.ouen ? '<div class="hp-nt">応援（担当の' + esc((p.partner || []).join('・') || '担当の人') + 'さんと2人）</div>' + may : '')
         + (x.wish && HP_WISH[x.wish] === '休み希望' ? '<div class="hp-warn">あなたの希望「休み希望」から、' + esc(who) + 'が変えました</div>' : '');
       if (p.ouen && by) mid = by + mid;
@@ -456,21 +467,22 @@ function hpCard(x){
     if (x.off.pick && cs) { mid = '<b class="hp-dst gr">選んだ：' + (x.off.why === '有給' ? '有給' : '休み') + '</b>' + may; btn = chBtn('変える'); }
     else mid = '<b class="hp-dst gr">お休み' + (x.off.why === '有給' ? '（有給）' : '') + '</b>';
     if (x.off.typ) mid += hpTyp(x.off.typ);
-  } else if (x.usual) { mid = '<b class="hp-dst">' + esc(x.usual.store) + '</b>' + (x.usual.start ? '<span class="hp-tm">' + esc(x.usual.start) + '〜' + esc(x.usual.end) + '</span>' : ''); btn = '<div class="hp-done gry">いつもの店</div>'; }
+  } else if (x.usual) { mid = '<b class="hp-dst">' + esc(x.usual.disp || x.usual.store) + '</b>' + (x.usual.start ? '<span class="hp-tm">' + esc(x.usual.start) + '〜' + esc(x.usual.end) + '</span>' : ''); btn = '<div class="hp-done gry">いつもの店</div>'; }
   else if (x.none) mid = '<b class="hp-dst gr">この日は出勤の予定はありません</b>';
   else if (cs) {
     if (cs.wish) { mid = '<b class="hp-dst gr">選んだ：' + HP_WISH[cs.wish] + '</b><div class="hp-nt">' + (cs.wish === 'kibou' ? '休みかどうかは' : '行き先（巡回・応援など）は') + esc(who) + 'が決めます</div>' + may; btn = chBtn('変える'); }
     else { yet = 'まだ選んでいません'; mid = '<b class="hp-dst rd">行き先がありません</b>'; btn = chBtn('どうしますか？'); }
   } else if (x.wish) mid = '<b class="hp-dst gr">' + HP_WISH[x.wish] + '（' + esc(who) + 'が決めます）</b>';
   else mid = '<b class="hp-dst gr">' + (x.sent ? (x.slot === 'today' ? '今日は行き先がありません' : '行き先はありません') : 'まだ届いていません') + '</b>';
-  btn = btn.replace(/<span>([\s\S]*?)<\/span><\/button>/g, '</button><span class="hp-bs">$1</span>');
-  // 【シフト】35-03：急な休みの相談（今日・明日のカード）。送ったあとは「送りました」の札
-  if (x.kyu) btn += '<div class="kyu-sent">急な休みの相談<br>送りました' + (x.kyu.hold ? '（検討中）' : '') + (x.kyu.at ? '<small>' + esc(x.kyu.at) + '</small>' : '') + '</div>';
-  else if (x.canKyu && (x.slot === 'today' || tmw)) btn += '<button type="button" class="kyu-b" data-kyu="' + esc(x.date) + '">急な休みの相談</button>';
+  btn = btn.replace(/<span>([\s\S]*?)<\/span><\/button>/g, '<small class="in-bs">$1</small></button>');   // 【シフト】35-04：説明の一言はボタンの中
+  // 【シフト】35-03：急な休みの相談（今日・明日のカード）。送ったあとは「送りました」の札。35-04：お店の情報の下へ
+  var kb = '';
+  if (x.kyu) kb += '<div class="kyu-sent">急な休みの相談<br>送りました' + (x.kyu.hold ? '（検討中）' : '') + (x.kyu.at ? '<small>' + esc(x.kyu.at) + '</small>' : '') + '</div>';
+  else if (x.canKyu && (x.slot === 'today' || tmw)) kb += '<button type="button" class="kyu-b" data-kyu="' + esc(x.date) + '">急な休みの相談</button>';
   var head = (x.slot === 'today' ? '<span class="hp-tag td">今日</span><b class="hp-ttl">今日の行き先</b>' : tmw ? '<span class="hp-tag tm">明日</span><b class="hp-ttl">明日の予定</b>' : '') +
     '<span class="hp-date">' + esc(hpFmt(x.date)) + '</span>' + (yet ? '<span class="hp-yet">' + yet + '</span>' : '');
   return '<div class="hp-card' + (x.slot === 'today' ? ' td' : tmw ? ' tm' : '') + '" data-d="' + esc(x.date) + '"><div class="hp-hd">' + head + '</div><div class="hp-row"><div class="hp-l">' + mid + '</div>' +
-    (btn ? '<div class="hp-r">' + btn + '</div>' : '') + '</div>' + (x.cancel ? '' : hpShop(x.plan)) + '</div>';
+    (btn ? '<div class="hp-r">' + btn + '</div>' : '') + '</div><div class="hp-foot">' + (x.cancel ? '' : hpShop(x.plan)) + kb + '</div></div>';
 }
 function planHTML(){
   if (feedState === 'none') return '';
@@ -481,15 +493,14 @@ function planHTML(){
   }
   if (!FEED.days || !FEED.days.length) return '';
   // 【シフト】35-03：カードの下に「〇月〇日 〇:〇〇 更新」（田知本さんが最後に週の予定を送った時刻）と「ほかの日の急な休み」
-  return h + FEED.days.map(function (r) { var x = hpOf(r), y = {}; for (var k in x) y[k] = x[k]; if (r.kyu) y.kyu = r.kyu; if (r.canKyu) y.canKyu = true; return hpCard(y); }).join('') +
+  return h + '<div class="hp-two">' + FEED.days.map(function (r) { var x = hpOf(r), y = {}; for (var k in x) y[k] = x[k]; if (r.kyu) y.kyu = r.kyu; if (r.canKyu) y.canKyu = true; return hpCard(y); }).join('') + '</div>' +
     (FEED.weekAt ? '<div class="hp-upd">' + esc(FEED.weekAt) + ' 更新</div>' : '') +
     (FEED.kyuDays && FEED.kyuDays.length ? '<button type="button" class="kyu-o" id="kyuOther">ほかの日の急な休み ›</button>' : '') + '</section>';
 }
 // 今日と明日のカードは同じ高さにそろえる（シフトの予定と同じ。ボタンのある明日だけ大きく見えないように）
 function hpEven(){
   var tw = Array.prototype.slice.call(document.querySelectorAll('#plan .hp-card.td, #plan .hp-card.tm'));
-  tw.forEach(function (e) { e.style.minHeight = ''; });
-  if (tw.length === 2) { var mx = Math.max(tw[0].offsetHeight, tw[1].offsetHeight); tw.forEach(function (e) { e.style.boxSizing = 'border-box'; e.style.minHeight = mx + 'px'; }); }
+  tw.forEach(function (e) { e.style.minHeight = ''; });   // 【シフト】35-04：横並びになったので、高さは並び（.hp-two）がそろえる
 }
 
 // ===== やることのカード（シフトから。13.⑤⑦⑧⑨・17-29） =====
