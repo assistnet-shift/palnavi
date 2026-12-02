@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 版：パルナビ入口 v11（12/2 【シフト】35-04：今日と明日のカードを横並び（左 今日・右 明日）・お店は短い名前・14時まで必須はボタンの中・急な休みの相談はお店の情報の下）／v10（12/2 【シフト】35-03：急な休みの相談＝今日・明日のカードのボタン（電話／先に知らせておく）・カードの下の「ほかの日の急な休み」・田知本さんのホームの一番上に赤い枠のカード・カードの下に「〇月〇日 〇:〇〇 更新」） 2026-12-02 ／ v9（11/30 【勤怠】15-02：打刻を本物に＝勤怠の「試す」の○の人だけ・体調と身だしなみ・管理のホーム（シフト担当・マネージャー・社長）・時間を直す。中身は kintai.js） 2026-11-30 ／ v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
+<!-- 版：パルナビ入口 v12（12/2 【シフト】36-01：色の決まり＝どうしますか？の出勤できます緑・休みを希望します赤・選んだほうは白地に枠＋✓・公休緑／有給青・巡回青・応援紫・戻るオレンジ）／v11（12/2 【シフト】35-04：今日と明日のカードを横並び（左 今日・右 明日）・お店は短い名前・14時まで必須はボタンの中・急な休みの相談はお店の情報の下）／v10（12/2 【シフト】35-03：急な休みの相談＝今日・明日のカードのボタン（電話／先に知らせておく）・カードの下の「ほかの日の急な休み」・田知本さんのホームの一番上に赤い枠のカード・カードの下に「〇月〇日 〇:〇〇 更新」） 2026-12-02 ／ v9（11/30 【勤怠】15-02：打刻を本物に＝勤怠の「試す」の○の人だけ・体調と身だしなみ・管理のホーム（シフト担当・マネージャー・社長）・時間を直す。中身は kintai.js） 2026-11-30 ／ v8（11/28：休み・シフトの印刷をパルナビのページで出す＝Googleの帯なし・iPhoneで［印刷する］が効く） 2026-11-28 ／ v7（シフト第10.9d版・17-45：巡回のカード（巡回の連絡係に［伝えました］・社長は見るだけ）・巡回の「〇〇さんに連絡を」の名前は連絡係の人） 2026-11-28 ／ v6（【シフト】30-01：ホームを開いたら休み・シフトを見えない所で先に開いておき、押したらすぐ見せる） 2026-11-28 ／ v5（シフト第10.9版：行き先がない日に選ぶのは「出勤できます」「休みを希望します」の2つ・田知本さんが決めた巡回／応援は「〇〇さんからのお知らせ」＋了解しました・公休か有給かを本人が当日に選ぶ） 2026-11-27 ／ v4（【パルナビ】08：今日と明日の予定・やることのカード（シフト）・下のナビ・下のナビがあるシステムは上の帯なし） 2026-11-18 ／ v3.1（休み・シフトに確認済みの印を付けて開く＝ログイン1回） 2026-11-14 ／ v3（共通マスターにつなぐ：名簿の丸でボタン・全体お知らせ） 2026-10-29 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -67,6 +67,8 @@
   .hp-yet{font-size:12px;font-weight:800;color:#9a4d00;background:#fff3c4;border:1.5px solid #e6cc6a;border-radius:6px;padding:1px 6px}
   .hp-dst{font-family:var(--round);font-size:21px;color:#2E7D4F;display:inline-block;margin-bottom:4px;font-weight:800}
   .hp-dst.gr{color:#6b7a70;font-size:16px}.hp-dst.rd{color:#b42318}
+  .hp-dst.gn{font-size:16px}.hp-dst.rd{font-size:16px}   /* 【シフト】36-01 色の決まり：選んだ：出勤できます＝緑・休み希望＝赤 */
+  .hp-dst.ju{color:#1565C0}.hp-dst.ou{color:#6a4fa3}.hp-nt.ou{background:#F1EEFA;color:#4a3a7a}.hp-nt .outg{display:inline-block;background:#6a4fa3;color:#fff;border-radius:6px;padding:0 6px;margin-right:5px;font-weight:800;font-size:12px}   /* 【シフト】36-01 色の決まり：巡回＝青・応援＝紫 */
   .hp-tm{margin-left:8px;font-size:13px;color:#6b7a70;white-space:nowrap}
   .hp-nt{font-size:13px;color:#455a64;background:#f4f6f5;border-radius:8px;padding:5px 8px;margin-top:4px}
   .hp-warn{background:#fff7ea;border:2px solid #f0c27a;border-radius:10px;padding:8px 10px;font-size:13px;color:#9a4d00;font-weight:700;margin-top:6px}
@@ -85,7 +87,7 @@
   .hp-done.gry{border-color:#9e958a;color:#6b6257}
   .hp-typ{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.hp-typ span{font-size:13px;font-weight:800;flex-basis:100%}
   .hp-typ button{flex:1;min-height:44px;border-radius:10px;border:2px solid #607d8b;background:#fff;color:#37474f;font-family:var(--round);font-size:15px;font-weight:800}
-  .hp-typ button.on{background:#607d8b;color:#fff}.hp-typ small{flex-basis:100%;color:#666;font-size:11.5px}
+  .hp-typ button.ko{border-color:#2E7D4F;color:#2E7D4F}.hp-typ button.yu{border-color:#1565C0;color:#1565C0}.hp-typ button.ko.on{background:#2E7D4F;color:#fff}.hp-typ button.yu.on{background:#1565C0;color:#fff}   /* 【シフト】36-01 色の決まり：公休＝緑・有給＝青 */.hp-typ small{flex-basis:100%;color:#666;font-size:11.5px}
   .hp-card details{margin-top:8px}.hp-card summary{font-size:13px;color:#2E7D4F;font-weight:800;cursor:pointer;padding:4px 0}
   .hp-card details div{font-size:13px;line-height:1.75}
   .hp-card a.map{color:#1565c0}
@@ -205,6 +207,10 @@
   .fbtns button small{display:block;font-family:sans-serif;font-size:13px;font-weight:500;opacity:.92;margin-top:2px}
   .fbtns button.sub{background:#fff;color:var(--c);border:2px solid var(--c)}
   .fbtns button.gray{background:#fff;color:var(--sub);border:2px solid #c9bfae}
+  .fbtns button.rq{background:#C62828}
+  .fbtns button.done{background:#fff;color:var(--c);border:2.5px solid var(--c)}.fbtns button.rq.done{color:#C62828;border-color:#C62828}.fbtns .ckm{display:block;font-style:normal;font-size:14px;margin-top:2px}   /* 【シフト】36-01 色の決まり：休みを希望します＝赤 */
+  .fbtns button.bk{position:relative;padding-right:80px}.fbtns .btag{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#d97706;color:#fff;border-radius:8px;padding:4px 10px;font-size:15px;font-style:normal}
+  .row .sec.bk{background:#d97706;border-color:#d97706;color:#fff}   /* 【シフト】36-01 色の決まり：戻る＝オレンジ（K-95①） */
   .fbtns button[disabled]{opacity:.55}
   .fnext{padding:12px 12px 24px}
   .fnext .lab{font-size:13px;font-weight:700;color:#7d7266;margin:0 2px 6px}
@@ -423,7 +429,7 @@ function hpShop(p){
   if (!p || p.junkai || p.noShop) return '';
   return '<details><summary>お店の情報 ›</summary><div>' + (p.place || p.rule ? (p.place ? '📍 ' + hpMap(p.place) + '<br>' : '') + (p.rule ? '🔑 ' + esc(p.rule) : '') : '<span style="color:#6b7a70">まだ登録されていません</span>') + '</div></details>';
 }
-function hpTyp(t){ return '<div class="hp-typ"><span>公休か有給か</span>' + ['公休', '有給'].map(function (k) { return '<button type="button" class="' + (t.type === k ? 'on' : '') + '" data-rtype="' + esc(t.id) + '" data-k="' + k + '">' + k + (t.type === k ? ' ✓' : '') + '</button>'; }).join('') + '<small>選ばなければ公休です。あとから変えられます。</small></div>'; }
+function hpTyp(t){ return '<div class="hp-typ"><span>公休か有給か</span>' + ['公休', '有給'].map(function (k) { return '<button type="button" class="' + (k === '有給' ? 'yu' : 'ko') + (t.type === k ? ' on' : '') + '" data-rtype="' + esc(t.id) + '" data-k="' + k + '">' + k + (t.type === k ? ' ✓' : '') + '</button>'; }).join('') + '<small>選ばなければ公休です。あとから変えられます。</small></div>'; }
 // ヘルプの人でない人（いつものお店の人）：シフトの予定と同じ形の中身に読みかえる
 function hpOf(r){
   if (r.hp) return r.hp;
@@ -451,11 +457,11 @@ function hpCard(x){
   } else if (x.plan) {
     var p = x.plan, dayChg = p.chg && p.needAck, wkChg = p.chg && !p.needAck;
     var by = p.by ? '<div class="hp-by">' + esc(p.by) + 'さんからのお知らせ</div>' : '';
-    if (p.junkai) { mid = by + '<b class="hp-dst">巡回</b><span class="hp-tm">' + esc(p.hours) + '時間</span><div class="hp-nt">' + esc((FEED && FEED.junkaiTel) || '本間') + 'さんに連絡を入れてください</div>' + may; if (cs) btn = chBtn('変える'); }
+    if (p.junkai) { mid = by + '<b class="hp-dst ju">巡回</b><span class="hp-tm">' + esc(p.hours) + '時間</span><div class="hp-nt">' + esc((FEED && FEED.junkaiTel) || '本間') + 'さんに連絡を入れてください</div>' + may; if (cs) btn = chBtn('変える'); }
     else {
       mid = (dayChg ? '<div><span class="chgtag">変更 ' + esc(p.chg.at) + '</span><span class="old">' + esc(p.chg.from) + '</span> →</div>' : '')
-        + '<b class="hp-dst">' + esc(p.disp || p.store) + '</b>' + (p.start ? '<span class="hp-tm">' + esc(p.start) + '〜' + esc(p.end) + '</span>' : '') + (wkChg ? '<span class="wchg">変更</span>' : '')
-        + (p.ouen ? '<div class="hp-nt">応援（担当の' + esc((p.partner || []).join('・') || '担当の人') + 'さんと2人）</div>' + may : '')
+        + '<b class="hp-dst' + (p.ouen ? ' ou' : '') + '">' + esc(p.disp || p.store) + '</b>' + (p.start ? '<span class="hp-tm">' + esc(p.start) + '〜' + esc(p.end) + '</span>' : '') + (wkChg ? '<span class="wchg">変更</span>' : '')
+        + (p.ouen ? '<div class="hp-nt ou"><span class="outg">応援</span>担当の' + esc((p.partner || []).join('・') || '担当の人') + 'さんと2人</div>' + may : '')
         + (x.wish && HP_WISH[x.wish] === '休み希望' ? '<div class="hp-warn">あなたの希望「休み希望」から、' + esc(who) + 'が変えました</div>' : '');
       if (p.ouen && by) mid = by + mid;
     }
@@ -470,7 +476,7 @@ function hpCard(x){
   } else if (x.usual) { mid = '<b class="hp-dst">' + esc(x.usual.disp || x.usual.store) + '</b>' + (x.usual.start ? '<span class="hp-tm">' + esc(x.usual.start) + '〜' + esc(x.usual.end) + '</span>' : ''); btn = '<div class="hp-done gry">いつもの店</div>'; }
   else if (x.none) mid = '<b class="hp-dst gr">この日は出勤の予定はありません</b>';
   else if (cs) {
-    if (cs.wish) { mid = '<b class="hp-dst gr">選んだ：' + HP_WISH[cs.wish] + '</b><div class="hp-nt">' + (cs.wish === 'kibou' ? '休みかどうかは' : '行き先（巡回・応援など）は') + esc(who) + 'が決めます</div>' + may; btn = chBtn('変える'); }
+    if (cs.wish) { mid = '<b class="hp-dst ' + (HP_WISH[cs.wish] === '休み希望' ? 'rd' : 'gn') + '">選んだ：' + HP_WISH[cs.wish] + '</b><div class="hp-nt">' + (cs.wish === 'kibou' ? '休みかどうかは' : '行き先（巡回・応援など）は') + esc(who) + 'が決めます</div>' + may; btn = chBtn('変える'); }
     else { yet = 'まだ選んでいません'; mid = '<b class="hp-dst rd">行き先がありません</b>'; btn = chBtn('どうしますか？'); }
   } else if (x.wish) mid = '<b class="hp-dst gr">' + HP_WISH[x.wish] + '（' + esc(who) + 'が決めます）</b>';
   else mid = '<b class="hp-dst gr">' + (x.sent ? (x.slot === 'today' ? '今日は行き先がありません' : '行き先はありません') : 'まだ届いていません') + '</b>';
@@ -752,7 +758,7 @@ function openKyu(d){
     '<div class="st">① まず' + esc(who) + 'に電話してください</div>' + kyuTels() +
     '<div class="st">② 電話に出ないとき・朝早いとき</div><div class="nt">先に知らせておくと、' + esc(who) + 'の画面の一番上に出ます。休みはまだ決まりません。<b>あとで必ず電話もしてください。</b></div>' +
     '<button type="button" class="go" id="kyuGo">先に知らせておく</button></div>' +
-    '<div class="row"><button type="button" class="sec" id="no2">‹ もどる</button></div>');
+    '<div class="row"><button type="button" class="sec bk" id="no2">‹ 戻る</button></div>');
   $('no2').onclick = closeDialog;
   $('kyuGo').onclick = function () { kyuSend(d); };
 }
@@ -763,7 +769,7 @@ function openKyuOther(){
     '<div class="nt">申請の締め切りを過ぎた日の、急な休みの相談です。日にちを押すと' + esc(who) + 'に届きます。休みはまだ決まりません。' + esc(who) + 'から電話があります。</div>' +
     '<div class="dl">' + ds.map(function (x) { return '<button type="button" data-kd="' + esc(x.d) + '"' + (x.sent ? ' disabled' : '') + '>' + esc(x.md) + (x.sent ? '<small>送りました</small>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="nt" style="margin-top:6px">これより先の日は、休み・シフトの「休み」からふつうに申請できます。</div></div>' +
-    '<div class="row"><button type="button" class="sec" id="no2">‹ もどる</button></div>');
+    '<div class="row"><button type="button" class="sec bk" id="no2">‹ 戻る</button></div>');
   $('no2').onclick = closeDialog;
   Array.prototype.forEach.call(document.querySelectorAll('#dlgBody [data-kd]'), function (b) {
     b.onclick = function () { var d = b.getAttribute('data-kd'), x = ds.filter(function (y) { return y.d === d; })[0];
@@ -851,10 +857,11 @@ function chooseHTML(){
   var h = '<div class="fcur"><div class="fday">' + esc(r.day + ' ' + r.md) + '</div><div class="fbig">行き先がありません。<br>どうしますか？</div>' +
     '<div class="fsm">' + esc(c.until) + '時までに選んでください。選ぶのは希望です。巡回・応援・休みは' + esc(who) + 'が決めて、決まったらここに出ます。</div>' +
     (c.late && !c.wish ? '<div class="warn">締め切り（' + esc(c.until) + '時）を過ぎています。いまからでも選べます。</div>' : '') +
-    (c.wish ? '<div class="finfo">いま選んでいるもの：<b>' + esc(WISH[c.wish]) + '</b></div>' : '') + '<div class="fbtns">';
-  h += fbtn('', 'kanou', '出勤できます', '巡回か、どこへ応援かは' + esc(who) + 'が決めます');
-  h += fbtn('sub', 'kibou', '休みを希望します', '公休か有給かは、休みに決まってから当日の朝に選びます');
-  return h + fbtn('gray', 'home', 'もどる（あとで選ぶ）', FL.backLabel ? FL.backLabel.replace(/へ$/, '') + 'に戻ります' : 'ホームに戻ります') + '</div></div>';
+    '' /* 【シフト】36-01：上の「いま選んでいるもの」の枠は外した（ボタンの ✓ いま選んでいます と二重になるため。社長） */ + '<div class="fbtns">';
+  var ck = function (k) { return c.wish === k ? ' done' : ''; }, cm = function (k) { return c.wish === k ? '<i class="ckm">✓ いま選んでいます</i>' : ''; };   // 【シフト】36-01 色の決まり：選んだほう＝白地に色の枠＋✓（K-95①：ぬる＝まだ・済んだ＝白地に枠）
+  h += fbtn(ck('kanou').trim(), 'kanou', '出勤できます' + cm('kanou'), '巡回か、どこへ応援かは' + esc(who) + 'が決めます');
+  h += fbtn('rq' + ck('kibou'), 'kibou', '休みを希望します' + cm('kibou'), '公休か有給かは、休みに決まってから当日の朝に選びます');
+  return h + fbtn('gray bk', 'home', 'あとで選ぶ<i class="btag">戻る</i>', FL.backLabel ? FL.backLabel.replace(/へ$/, '') + 'に戻ります' : 'ホームに戻ります') + '</div></div>';   // 【シフト】36-01 色の決まり：やめるほうは言葉で書き、右端にオレンジの「戻る」の札（K-95①）
 }
 function drawFlow(){
   var el = $('flow'); if (!FL || !el) return;
