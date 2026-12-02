@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>パルナビ お知らせ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お知らせ">
+<meta name="theme-color" content="#F08228">
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#FFFBF3;color:#333;-webkit-text-size-adjust:100%}
+ header{background:#F08228;color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));font-size:20px;font-weight:bold}
+ main{padding:16px;max-width:520px;margin:auto}
+ .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+ h2{font-size:17px;margin:0 0 10px}
+ p{font-size:15px;line-height:1.7;margin:6px 0}
+ ol{padding-left:22px;margin:0;line-height:1.9;font-size:16px}
+ label{display:block;font-size:15px;margin:10px 0 4px}
+ input{width:100%;font-size:20px;padding:10px;border:2px solid #ddd;border-radius:8px}
+ button{display:block;width:100%;font-size:18px;font-weight:bold;padding:15px;border:none;border-radius:10px;margin-top:12px;font-family:inherit}
+ .main{background:#F08228;color:#fff} .sub{background:#fff;color:#F08228;border:2px solid #F08228} .quiet{background:#fff;color:#888;border:1px solid #ccc;font-size:15px;padding:11px}
+ button:disabled{opacity:.4}
+ .ok{color:#1a7f37;font-weight:bold} .ng{color:#c62828;font-weight:bold}
+ .big{font-size:18px}
+ small{color:#888;font-size:13px}
+</style>
+</head><body>
+<header>パルナビ お知らせ（管理者用）</header>
+<main>
+ <div class="card" id="cAdd" hidden>
+  <h2>先に、ホーム画面に追加してください</h2>
+  <ol>
+   <li>画面の<b>共有ボタン</b>（四角から矢印が出ている形）を押す</li>
+   <li><b>「ホーム画面に追加」</b>を押す（見えないときは下へずらす）</li>
+   <li>右上の<b>「追加」</b>を押す</li>
+   <li>ホーム画面にできた <b>「お知らせ」</b> から開き直す</li>
+  </ol>
+  <p><small>iPhoneは、ホーム画面から開いたときだけお知らせを受け取れます。</small></p>
+ </div>
+
+ <div class="card" id="cOn" hidden>
+  <p class="ok big">✓ このスマホで、未出勤のお知らせを受け取っています</p>
+  <p>毎朝、いちばん遅く始まるお店の時刻（だいたい10時半）と、その15分後に届きます。全員そろっていれば「全員出勤しました」が1回だけ届きます。</p>
+  <button class="main" id="bOpen">パルナビを開く</button>
+  <button class="sub" id="bTest">試しに今の様子を送る</button>
+  <button class="quiet" id="bStop">このスマホで受け取るのをやめる</button>
+ </div>
+
+ <div class="card" id="cLogin" hidden>
+  <h2 id="loginH">パルナビの番号で確かめます</h2>
+  <p id="loginP">受け取れるのは、シフト担当・マネージャー・社長だけです。</p>
+  <form id="f" novalidate>
+   <label for="no">社員番号（4けた）</label><input id="no" inputmode="numeric" maxlength="4" autocomplete="off">
+   <label for="pin">暗証番号</label><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+   <button class="main" type="submit" id="go">次へ</button>
+  </form>
+  <button class="quiet" id="bBack" hidden>もどる</button>
+ </div>
+
+ <div class="card" id="cSub" hidden>
+  <h2 id="subH">お知らせを受け取る</h2>
+  <p>押すと「通知を送信します。よろしいですか？」と出ます。<b>「許可」</b>を押してください。</p>
+  <button class="main" id="bSub">お知らせを受け取る</button>
+ </div>
+
+ <div class="card"><p id="msg">準備しています…</p></div>
+ <p><small>お知らせ v1（12/2）。お知らせを出すために、このスマホの受け取り先だけを登録します。場所は使いません。</small></p>
+</main>
+<script>
+// ===== つなぎ先（パルナビの入口 index.html と同じもの）=====
+var KINTAI_URL = 'https://script.google.com/macros/s/AKfycbwE38Pa0hp-TcLK5CDJx4fYiRa_X8-l6OYuF7emAfSZSxthN71ERwEPxeeDw6E1LBbe/exec';
+var HONTAI_URL = 'https://script.google.com/macros/s/AKfycbxatZVyenhqIbfmpnDE-1G2on_rbqnxSwzpgVkt0nqMn41psurF28w8Fst_OPphmgq3ZA/exec';
+var OPEN_URL = 'https://assistnet-shift.github.io/palnavi/';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function say(t, cls) { $('msg').innerHTML = cls ? '<span class="' + cls + '">' + esc(t) + '</span>' : esc(t); }
+function only(id) { ['cAdd', 'cOn', 'cLogin', 'cSub'].forEach(function (k) { $(k).hidden = k !== id; }); }
+function post(url, body) {
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+}
+var iphone = /iPhone|iPad/.test(navigator.userAgent);
+var standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+var dev = iphone ? 'iPhone' : (/Android/.test(navigator.userAgent) ? 'アンドロイド' : 'その他');
+var reg = null, sub = null, tok = null, next = null;   // tok はこの画面を開いている間だけ（保存しない）
+
+function b64key(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); }
+
+function init() {
+  if (iphone && !standalone) { only('cAdd'); say('まだホーム画面から開いていません。上の手順で追加してください。'); return Promise.resolve(); }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    only(''); say('このスマホではお知らせを受け取れません（iPhoneは iOS 16.4 以上が必要です）。', 'ng'); return Promise.resolve();
+  }
+  return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+    reg = r; return r.pushManager.getSubscription();
+  }).then(function (s) {
+    sub = s;
+    if (sub && Notification.permission === 'granted') { only('cOn'); say('準備はできています。'); }
+    else askLogin('sub');
+  });
+}
+// ログイン（その日だけ使える印をもらう）。終わったら next を続ける
+function askLogin(what) {
+  next = what; only('cLogin'); $('bBack').hidden = what === 'sub';
+  $('loginH').textContent = what === 'sub' ? 'パルナビの番号で確かめます' : (what === 'test' ? '試しに送る前に、番号で確かめます' : 'やめる前に、番号で確かめます');
+  try { $('no').value = localStorage.getItem('oshi_no') || ''; } catch (e) {}
+  $('pin').value = ''; say(what === 'sub' ? '社員番号と暗証番号を入れて「次へ」を押してください。' : '番号を入れて「次へ」を押してください。');
+}
+$('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var no = $('no').value.trim(), pin = $('pin').value.trim();
+  if (!no || !pin) return say('社員番号と暗証番号の両方を入れてください。', 'ng');
+  $('go').disabled = true; say('確かめています…');
+  post(HONTAI_URL, { act: 'login', no: no, pin: pin }).then(function (r) {
+    if (!r || !r.ok) throw new Error((r && r.msg) || '番号が合いませんでした。');
+    tok = r.tok; try { localStorage.setItem('oshi_no', no); } catch (e) {}
+    return post(KINTAI_URL, { act: 'oshi_status', tok: tok });
+  }).then(function (s) {
+    if (!s || !s.ok) throw new Error((s && s.msg) || 'うまくいきませんでした。');
+    $('go').disabled = false;
+    if (next === 'sub') { only('cSub'); $('subH').textContent = s.name + 'さん（' + s.role + '）'; say('「お知らせを受け取る」を押してください。'); }
+    else if (next === 'test') doTest(); else doStop();
+  }).catch(function (err) { $('go').disabled = false; say(err.message === 'Failed to fetch' ? 'つながりませんでした。電波のよい所で、もう一度押してください。' : err.message, 'ng'); });
+});
+$('bBack').onclick = function () { only('cOn'); say('準備はできています。'); };
+$('bSub').onclick = function () {
+  $('bSub').disabled = true; say('許可を聞いています…');
+  Notification.requestPermission().then(function (p) {
+    if (p !== 'granted') throw new Error(iphone ? '許可されませんでした。iPhoneの「設定」→「通知」→「お知らせ」で「通知を許可」をオンにして、もう一度押してください。' : '許可されませんでした。スマホの設定で、このアプリの通知を許可してから、もう一度押してください。');
+    return post(KINTAI_URL, { act: 'oshi_key' });
+  }).then(function (k) {
+    if (!k || !k.ok) throw new Error('準備でつまずきました。もう一度押してください。');
+    return reg.pushManager.getSubscription().then(function (old) {
+      // 前の鍵（試しの版など）で登録されていたら、作り直す
+      return old ? old.unsubscribe().then(function () { return null; }) : null;
+    }).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(k.key) }); });
+  }).then(function (s) {
+    sub = s; say('登録しています…');
+    return post(KINTAI_URL, { act: 'oshi_sub', tok: tok, ep: s.endpoint, dev: dev });
+  }).then(function (r) {
+    if (!r || !r.ok) throw new Error((r && r.msg) || '登録できませんでした。もう一度押してください。');
+    $('bSub').disabled = false; only('cOn'); say('受け取る準備ができました。「試しに今の様子を送る」で確かめられます。', 'ok');
+  }).catch(function (err) { $('bSub').disabled = false; say(err.message, 'ng'); });
+};
+$('bOpen').onclick = function () { location.href = OPEN_URL; };
+$('bTest').onclick = function () { tok ? doTest() : askLogin('test'); };
+$('bStop').onclick = function () { tok ? doStop() : askLogin('stop'); };
+function doTest() {
+  only('cOn'); $('bTest').disabled = true; say('送っています…（届くまで数秒〜1分）');
+  post(KINTAI_URL, { act: 'oshi_test', tok: tok, ep: sub.endpoint }).then(function (r) {
+    $('bTest').disabled = false; say(r.msg || (r.ok ? '送りました。' : '送れませんでした。'), r.ok ? 'ok' : 'ng');
+  }).catch(function () { $('bTest').disabled = false; say('つながりませんでした。もう一度押してください。', 'ng'); });
+}
+function doStop() {
+  only('cOn'); say('やめています…');
+  post(KINTAI_URL, { act: 'oshi_stop', tok: tok, ep: sub.endpoint }).then(function () { return sub.unsubscribe(); }).then(function () {
+    sub = null; askLogin('sub'); say('このスマホでは受け取らなくなりました。また受け取るときは、番号を入れて「次へ」。', 'ok');
+  }).catch(function () { say('うまくいきませんでした。もう一度押してください。', 'ng'); });
+}
+init().catch(function (e) { say('準備でつまずきました：' + e.message, 'ng'); });
+</script>
+</body></html>
