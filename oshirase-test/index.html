@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お知らせの試し</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お知らせ試し">
+<meta name="theme-color" content="#F08228">
+<style>
+ body{margin:0;font-family:-apple-system,"Hiragino Sans",sans-serif;background:#FFFBF3;color:#333;}
+ header{background:#F08228;color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));font-size:20px;font-weight:bold;}
+ main{padding:16px;max-width:520px;margin:auto;}
+ .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+ h2{font-size:17px;margin:0 0 10px;}
+ ol{padding-left:22px;margin:0;line-height:1.9;font-size:16px;}
+ button{display:block;width:100%;font-size:18px;font-weight:bold;padding:15px;border:none;border-radius:10px;margin-top:10px;}
+ .main{background:#F08228;color:#fff;} .sub{background:#fff;color:#F08228;border:2px solid #F08228;}
+ button:disabled{opacity:.4;}
+ #msg{font-size:16px;line-height:1.7;white-space:pre-wrap;}
+ .ok{color:#1a7f37;font-weight:bold;} .ng{color:#c62828;font-weight:bold;}
+ small{color:#888;}
+</style>
+</head><body>
+<header>パルナビ お知らせの試し</header>
+<main>
+ <div class="card" id="needAdd" hidden>
+  <h2>先に、ホーム画面に追加してください</h2>
+  <ol>
+   <li>下（または上）の <b>共有ボタン</b>（四角から矢印が出ている形）を押す</li>
+   <li><b>「ホーム画面に追加」</b>を押す（見えないときは下へずらす）</li>
+   <li>右上の<b>「追加」</b>を押す</li>
+   <li>ホーム画面にできた <b>「お知らせ試し」</b> から開き直す</li>
+  </ol>
+  <p><small>iPhoneは、ホーム画面から開いたときだけお知らせを受け取れます。</small></p>
+ </div>
+ <div class="card" id="steps" hidden>
+  <h2>① お知らせを受け取る</h2>
+  <button class="main" id="bSub">お知らせを受け取る</button>
+  <p><small>「通知を送信します。よろしいですか？」と出たら「許可」を押してください。</small></p>
+ </div>
+ <div class="card" id="sendCard" hidden>
+  <h2>② 試しに送る</h2>
+  <button class="main" id="bLater">20秒後に送る</button>
+  <p><small>押したら、すぐにスマホの画面を消して（横のボタン）待ってください。ロック画面にお知らせが出れば成功です。</small></p>
+  <button class="sub" id="bNow">すぐ送る</button>
+ </div>
+ <div class="card"><div id="msg">準備しています…</div></div>
+ <p><small>試し v1（12/2）。場所・名前などは送りません。</small></p>
+</main>
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxUHVPCzvJx3MjGFS0Ci6mGQ2Ylb_i7kygTYGIOqw5E8Vr-mfcAgi9ChlVKntD4Bz0_dg/exec';
+const VAPID_PUBLIC = 'BOhR77PD5w4vw4UEb3aDAO6oFijIJc_jyvu1Fd7wjBQAtnqPXf515D8__Isn1o2IAYlBJCzMF0RFByR4f085zvc';
+const $ = id => document.getElementById(id);
+const say = (t, cls) => { $('msg').innerHTML = cls ? '<span class="'+cls+'">'+t+'</span>' : t; };
+const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function key() { const s = VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/'); const b = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function post(o) { const r = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(o) }); return r.json(); }
+let sub = null;
+async function init() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (!standalone) { $('needAdd').hidden = false; say('まだホーム画面から開いていません。上の手順で追加してください。'); }
+    else say('このスマホではお知らせを受け取れません（iPhoneは iOS 16.4 以上が必要です）。', 'ng');
+    return;
+  }
+  if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) { $('needAdd').hidden = false; say('まだホーム画面から開いていません。上の手順で追加してください。'); return; }
+  const reg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  sub = await reg.pushManager.getSubscription();
+  $('steps').hidden = false;
+  if (sub && Notification.permission === 'granted') { $('sendCard').hidden = false; say('受け取る準備はできています。②を押してください。', 'ok'); }
+  else say('①の「お知らせを受け取る」を押してください。');
+}
+$('bSub').onclick = async () => {
+  try {
+    $('bSub').disabled = true; say('許可を聞いています…');
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { say('許可されませんでした。設定 → 通知 → お知らせ試し で「通知を許可」をオンにして、もう一度押してください。', 'ng'); $('bSub').disabled = false; return; }
+    const reg = await navigator.serviceWorker.ready;
+    sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key() });
+    say('登録しています…');
+    const r = await post({ action: 'subscribe', sub: sub.toJSON(), name: /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'その他' });
+    if (!r.ok) throw new Error(r.error);
+    $('sendCard').hidden = false; say('受け取る準備ができました。②を押してください。', 'ok');
+  } catch (e) { say('うまくいきませんでした：' + e.message, 'ng'); }
+  $('bSub').disabled = false;
+};
+async function send(wait) {
+  if (!sub) return;
+  $('bNow').disabled = $('bLater').disabled = true;
+  say(wait ? '20秒後に送ります。今すぐスマホの画面を消して待ってください。' : '送っています…');
+  try {
+    const r = await post({ action: 'send', endpoint: sub.endpoint, wait });
+    const c = (r.results[0] || {}).code;
+    if (c === 201 || c === 200) say('送りました（答え ' + c + '）。お知らせが出れば成功です。', 'ok');
+    else say('送れませんでした（答え ' + c + '）。この番号を玄さんに伝えてください。', 'ng');
+  } catch (e) { say('送れませんでした：' + e.message, 'ng'); }
+  $('bNow').disabled = $('bLater').disabled = false;
+}
+$('bNow').onclick = () => send(0);
+$('bLater').onclick = () => send(20);
+init().catch(e => say('準備でつまずきました：' + e.message, 'ng'));
+</script>
+</body></html>
