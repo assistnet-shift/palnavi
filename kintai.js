@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店はホームに出し続ける・交通費のお店一覧（いつでも直せる）。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -80,9 +80,8 @@
       '.kt-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt-why button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 4px;min-height:48px}' +
       '.kt-why button.on{background:#ffd9b0;color:#7a3300}' +
       /* v1.6 交通費（12/9 社長）：まだのお店はオレンジで目立たせる */
-      '.kt-fdue{font:inherit;display:block;width:100%;margin-top:8px;text-align:left;border:2px solid #e8964a;background:#FFF3E4;color:#7a3300;border-radius:12px;padding:10px 12px;font-weight:800;font-size:16px;line-height:1.4}' +
-      '.kt-fdue small{display:block;font-weight:500;font-size:13px}' +
-      '.kt-flink{font:inherit;display:block;width:100%;margin-top:8px;text-align:left;border:2px solid #3b7bd8;background:#fff;color:#1f5fbf;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px}' +
+      '.kt-flink{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:8px;text-align:left;border:2px solid #3b7bd8;background:#fff;color:#1f5fbf;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px}' +
+      '.kt-flink b{white-space:nowrap}.kt-flink.due{border:3px solid #e6b800;background:#FFF8D6}.kt-flink.due b{color:#7a5a00}' +
       '.kt-yen{display:flex;align-items:center;gap:8px;justify-content:center}.kt-yen input{font:inherit;font-weight:800;font-size:24px;width:8em;height:54px;text-align:center;border:2px solid #3b7bd8;border-radius:10px;box-sizing:border-box}.kt-yen span{font-size:18px;font-weight:800}' +
       '.kt-fl{display:flex;flex-direction:column;gap:6px}.kt-fl h3{margin:6px 0 0;font-size:14px;color:var(--sub)}' +
       '.kt-fl button{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid #3b7bd8;border-radius:10px;background:#fff;padding:10px 12px;font-size:16px}' +
@@ -149,7 +148,6 @@
   // 打刻カードのボタン（入口の bindHome から呼ばれる）
   KT.bind = function () {
     var c = $('ktChk'); if (c) c.onclick = function () { openCheck(); };
-    var fd = $('ktFareDue'); if (fd) fd.onclick = function () { var p = S.me.fare.pending; if (p.length) fareDlg(p[0], null, false); };
     var fl = $('ktFareList'); if (fl) fl.onclick = function () { fareList(); };
     var b = $('ktBoardWrap'); if (b) bindBoard();
   };
@@ -272,10 +270,9 @@
      「交通費のお店一覧」＝行ったお店・これから行けるお店と往復の金額。押せばいつでも直せる。12月・1月はテスト（お給料は今までどおり） */
   function fareHTML(m){
     if (!m.fare || !m.fare.use) return '';
-    var p = m.fare.pending || [], h = '';
-    if (p.length) h += '<button type="button" class="kt-fdue" id="ktFareDue">🚃 交通費がまだのお店があります<small>' + esc(p.slice(0, 3).join('・')) + (p.length > 3 ? ' ほか' + (p.length - 3) + '店' : '') + '　→ 押して往復の金額を入れる</small></button>';
-    h += '<button type="button" class="kt-flink" id="ktFareList">🚃 交通費のお店一覧 ›</button>';
-    return h;
+    // v1.6（12/9 社長）：ボタンは1つだけ。まだのお店があれば、右に「まだ ◯店」を出して黄色の枠にする（押すと一覧。まだのお店が一番上）
+    var n = (m.fare.pending || []).length;
+    return '<button type="button" class="kt-flink' + (n ? ' due' : '') + '" id="ktFareList"><span>🚃 交通費のお店一覧</span><b>' + (n ? 'まだ ' + n + '店 ›' : '›') + '</b></button>';
   }
   function fareNext(){ var s = S.fareAsk; S.fareAsk = ''; if (s) fareDlg(s, null, false); }
   function plainBox(){ var box = $('dlgBody'); if (box) box.className = ''; }
@@ -291,7 +288,7 @@
     var inp = $('ktYen');
     $('ktYenLater').onclick = function () {
       if (fromList) return fareList();
-      dialog('<p class="big" style="font-size:17px">あとで入れてください</p><p class="small">ホームの「交通費がまだのお店があります」から、いつでも入れられます。</p><button type="button" class="primary" id="ktOk">わかりました</button>');
+      dialog('<p class="big" style="font-size:17px">あとで入れてください</p><p class="small">ホームの「交通費のお店一覧」（黄色の枠）から、いつでも入れられます。</p><button type="button" class="primary" id="ktOk">わかりました</button>');
       $('ktOk').onclick = closeDialog;
     };
     $('ktYenGo').onclick = function () {
