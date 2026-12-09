@@ -83,10 +83,12 @@
       '.kt-flink{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:8px;text-align:left;border:2px solid #3b7bd8;background:#fff;color:#1f5fbf;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px}' +
       '.kt-flink b{white-space:nowrap}.kt-flink.due{border:3px solid #e6b800;background:#FFF8D6}.kt-flink.due b{color:#7a5a00}' +
       '.kt-yen{display:flex;align-items:center;gap:8px;justify-content:center}.kt-yen input{font:inherit;font-weight:800;font-size:24px;width:8em;height:54px;text-align:center;border:2px solid #3b7bd8;border-radius:10px;box-sizing:border-box}.kt-yen span{font-size:18px;font-weight:800}' +
-      '.kt-fl{display:flex;flex-direction:column;gap:6px}.kt-fl h3{margin:6px 0 0;font-size:14px;color:var(--sub)}' +
-      '.kt-fl button{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid #3b7bd8;border-radius:10px;background:#fff;padding:10px 12px;font-size:16px}' +
-      '.kt-fl button b{white-space:nowrap}.kt-fl button.due{border-color:#e8964a;background:#FFF3E4;color:#7a3300}.kt-fl button.not{color:var(--sub)}' +
-      '.kt-shtop.fare{background:#2f7a5b}';
+      '.kt-fl{display:flex;flex-direction:column;gap:4px}.kt-fl h3{margin:6px 0 0;font-size:14px;color:var(--sub)}.kt-fl h3.d{color:#7a5a00}' +
+      '.kt-fr{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:3px 2px;font-size:16px}.kt-fr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.kt-fr input{font:inherit;font-weight:800;font-size:17px;width:5.5em;height:38px;text-align:right;border:2px solid #3b7bd8;border-radius:8px;padding:0 6px;box-sizing:border-box;background:#fff}.kt-fr i{font-style:normal;font-size:14px}' +
+      '.kt-fr.due{background:#FFF8D6;border-radius:8px;border-bottom:0;padding:3px 6px}.kt-fr.not span{color:var(--sub)}.kt-fr.chg input{background:#ffd9b0;border-color:#e8964a}' +
+      '.kt-fmore{font:inherit;font-size:14px;font-weight:700;border:2px solid #3b7bd8;color:#1f5fbf;background:#fff;border-radius:10px;padding:8px;margin-top:6px}' +
+      '.kt-shtop.fare{background:#1f5fbf}';
     document.head.appendChild(s);
   }
   function api(body){
@@ -303,29 +305,60 @@
       }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。電波のよい所で、もう一度押してください。'); });
     };
   }
+  // 一覧（12/9 社長）：窓を出さず、この画面でそのまま金額を入れて「保存する」（値上げのときに全部を1つずつ直さなくてよいように）。
+  // 1行に「お店｜金額」。まだのお店は黄色・変えた所はオレンジ・触れる所は青い枠。これから行けるお店はたたんでおく（30店あっても長くならないように）
   function fareList(){
     waitDlg('読んでいます…');
     api({ act: 'fare_list' }).then(function (r) {
       if (!r.ok) return alertMsg(r.msg);
-      var row = function (x, cls) {
-        return '<button type="button" class="' + cls + '" data-kfs="' + esc(x.store) + '" data-kfy="' + (x.yen != null ? x.yen : '') + '"><span>' + esc(x.store) + '</span><b>' +
-          (x.yen != null ? '往復 ' + Number(x.yen).toLocaleString() + '円 ✎' : cls === 'due' ? 'まだ → 入れる' : '入れる') + '</b></button>';
-      };
-      var went = r.went.map(function (x) { return row(x, x.yen == null ? 'due' : ''); }).join('');
-      var other = r.other.map(function (x) { return row(x, 'not'); }).join('');
-      dialog('<div class="kt-shtop fare"><div><b>🚃 交通費のお店一覧</b><small>往復の金額・押すといつでも直せます</small></div><button type="button" class="x" id="ktFlX" aria-label="閉じる">×</button></div>' +
-        '<div class="kt-shbody"><div class="kt-fl">' +
-        '<h3>行ったお店・金額を入れたお店</h3>' + (went || '<p class="kt-note">まだありません</p>') +
-        '<h3>これから行けるお店（先に入れておくこともできます）</h3>' + (other || '<p class="kt-note">ありません</p>') +
-        '<p class="kt-note">12月・1月は試しです。お給料の交通費は今までどおりです。</p></div></div>' +
-        '<div class="kt-shfoot"><button type="button" class="sec" id="ktFlClose">閉じる</button></div>');
-      var box = $('dlgBody'); if (box) box.className = 'kt-sheet';
-      var end = function () { plainBox(); closeDialog(); };
-      $('ktFlX').onclick = end; $('ktFlClose').onclick = end;
-      Array.prototype.forEach.call(document.querySelectorAll('[data-kfs]'), function (b) {
-        b.onclick = function () { var y = b.getAttribute('data-kfy'); fareDlg(b.getAttribute('data-kfs'), y === '' ? null : Number(y), true); };
-      });
+      S.fl = { r: r, ed: {}, open: false }; fareListDraw();
     }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。'); });
+  }
+  function fareListDraw(msg){
+    var F = S.fl, r = F.r, n = Object.keys(F.ed).length;
+    var row = function (x, cls) {
+      var v = F.ed.hasOwnProperty(x.store) ? F.ed[x.store] : (x.yen != null ? String(x.yen) : '');
+      return '<div class="kt-fr ' + cls + (F.ed.hasOwnProperty(x.store) ? ' chg' : '') + '"><span>' + esc(x.store) + '</span>' +
+        '<input type="text" inputmode="numeric" autocomplete="off" data-kfi="' + esc(x.store) + '" data-kf0="' + (x.yen != null ? x.yen : '') + '" value="' + esc(v) + '" placeholder="' + (cls === 'due' ? 'まだ' : '') + '"><i>円</i></div>';
+    };
+    var due = r.went.filter(function (x) { return x.yen == null; }), done = r.went.filter(function (x) { return x.yen != null; });
+    var h = '<div class="kt-fl">' +
+      (due.length ? '<h3 class="d">まだのお店（往復の金額を入れてください）</h3>' + due.map(function (x) { return row(x, 'due'); }).join('') : '') +
+      '<h3>行ったお店・金額を入れたお店</h3>' + (done.map(function (x) { return row(x, ''); }).join('') || '<p class="kt-note">まだありません</p>') +
+      '<button type="button" class="kt-fmore" id="ktFlMore">' + (F.open ? '▲ これから行けるお店をたたむ' : '▼ これから行けるお店（' + r.other.length + '店）も入れておく') + '</button>' +
+      (F.open ? r.other.map(function (x) { return row(x, 'not'); }).join('') : '') +
+      '<p class="kt-note">往復（行きと帰りを足した）の金額です。12月・1月は試しです。お給料の交通費は今までどおりです。</p></div>';
+    dialog('<div class="kt-shtop fare"><div><b>🚃 交通費のお店一覧</b><small>金額を直して「保存する」</small></div><button type="button" class="x" id="ktFlX" aria-label="閉じる">×</button></div>' +
+      '<div class="kt-shbody">' + (msg ? '<p class="kt-hint w" style="color:#c2392b">' + esc(msg) + '</p>' : '') + h + '</div>' +
+      '<div class="kt-shfoot"><button type="button" class="sec back" id="ktFlClose">閉じる</button><button type="button" class="primary" id="ktFlSave"' + (n ? '' : ' disabled') + '>' + (n ? '保存する（' + n + '店）' : '保存する') + '</button></div>');
+    var box = $('dlgBody'); if (box) box.className = 'kt-sheet';
+    var end = function () { plainBox(); S.fl = null; closeDialog(); };
+    var close = function () {
+      if (!Object.keys(F.ed).length) return end();
+      plainBox();
+      dialog('<p class="big" style="font-size:17px">保存していない金額があります</p><div class="row"><button type="button" class="sec" id="ktFlDrop">保存しないで閉じる</button><button type="button" class="primary" id="ktFlBack">戻って保存する</button></div>');
+      $('ktFlDrop').onclick = end; $('ktFlBack').onclick = function () { fareListDraw(); };
+    };
+    $('ktFlX').onclick = close; $('ktFlClose').onclick = close;
+    $('ktFlMore').onclick = function () { F.open = !F.open; fareListDraw(); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kfi]'), function (inp) {
+      inp.oninput = function () {
+        var st = inp.getAttribute('data-kfi'), v = inp.value.trim(), o = inp.getAttribute('data-kf0');
+        if (v === o || (v === '' && o === '')) delete F.ed[st]; else F.ed[st] = v;
+        inp.parentNode.classList.toggle('chg', F.ed.hasOwnProperty(st));
+        var k = Object.keys(F.ed).length, b = $('ktFlSave'); b.disabled = !k; b.textContent = k ? '保存する（' + k + '店）' : '保存する';
+      };
+    });
+    $('ktFlSave').onclick = function () {
+      var items = Object.keys(F.ed).map(function (k) { return { store: k, yen: F.ed[k] }; });
+      if (items.some(function (x) { return x.yen === ''; })) return fareListDraw('金額を消したお店があります。消すことはできないので、金額を入れてください。');
+      waitDlg('保存しています…');
+      api({ act: 'fare_save', items: items }).then(function (x) {
+        if (!x.ok) { fareListDraw(x.msg); return; }
+        if (S.me.fare) S.me.fare.pending = x.pending || []; save(); KT.draw();
+        plainBox(); flash(x.msg); fareList();
+      }).catch(function (e) { if (String(e && e.message) !== 'relogin') fareListDraw('つながりませんでした。電波のよい所で、もう一度「保存する」を押してください。'); });
+    };
   }
   KT.fareList = fareList;
 
