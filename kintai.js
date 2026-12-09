@@ -327,7 +327,7 @@
       '<h3>行ったお店・金額を入れたお店</h3>' + (done.map(function (x) { return row(x, ''); }).join('') || '<p class="kt-note">まだありません</p>') +
       '<button type="button" class="kt-fmore" id="ktFlMore">' + (F.open ? '▲ これから行けるお店をたたむ' : '▼ これから行けるお店（' + r.other.length + '店）も入れておく') + '</button>' +
       (F.open ? r.other.map(function (x) { return row(x, 'not'); }).join('') : '') +
-      '<p class="kt-note">往復（行きと帰りを足した）の金額です。12月・1月は試しです。お給料の交通費は今までどおりです。</p></div>';
+      '<p class="kt-note"><b>往復（行きと帰りを足した）の金額です。ICカード（SuicaやPASMO）で払う金額を入れてください。</b><br>12月・1月は試しです。お給料の交通費は今までどおりです。</p></div>';
     dialog('<div class="kt-shtop fare"><div><b>🚃 交通費のお店一覧</b><small>金額を直して「保存する」</small></div><button type="button" class="x" id="ktFlX" aria-label="閉じる">×</button></div>' +
       '<div class="kt-shbody">' + (msg ? '<p class="kt-hint w" style="color:#c2392b">' + esc(msg) + '</p>' : '') + h + '</div>' +
       '<div class="kt-shfoot"><button type="button" class="sec back" id="ktFlClose">閉じる</button><button type="button" class="primary" id="ktFlSave"' + (n ? '' : ' disabled') + '>' + (n ? '保存する（' + n + '店）' : '保存する') + '</button></div>');
