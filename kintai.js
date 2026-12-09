@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.5.3 2026-12-02（v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店はホームに出し続ける・交通費のお店一覧（いつでも直せる）。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -78,7 +78,16 @@
       '.kt-sum{display:flex;flex-direction:column;gap:6px}.kt-sum div{display:flex;align-items:center;gap:8px;font-size:17px;background:#faf8f4;border-radius:10px;padding:8px 10px}.kt-sum .k{font-size:13px;color:var(--sub);width:3em}.kt-sum s{color:#999}.kt-sum b{background:#ffd9b0;border-radius:6px;padding:0 6px}' +
       '.kt-lb{margin:4px 0 0;font-weight:800}' +
       '.kt-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt-why button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 4px;min-height:48px}' +
-      '.kt-why button.on{background:#ffd9b0;color:#7a3300}';
+      '.kt-why button.on{background:#ffd9b0;color:#7a3300}' +
+      /* v1.6 交通費（12/9 社長）：まだのお店はオレンジで目立たせる */
+      '.kt-fdue{font:inherit;display:block;width:100%;margin-top:8px;text-align:left;border:2px solid #e8964a;background:#FFF3E4;color:#7a3300;border-radius:12px;padding:10px 12px;font-weight:800;font-size:16px;line-height:1.4}' +
+      '.kt-fdue small{display:block;font-weight:500;font-size:13px}' +
+      '.kt-flink{font:inherit;display:block;width:100%;margin-top:8px;text-align:left;border:2px solid #3b7bd8;background:#fff;color:#1f5fbf;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px}' +
+      '.kt-yen{display:flex;align-items:center;gap:8px;justify-content:center}.kt-yen input{font:inherit;font-weight:800;font-size:24px;width:8em;height:54px;text-align:center;border:2px solid #3b7bd8;border-radius:10px;box-sizing:border-box}.kt-yen span{font-size:18px;font-weight:800}' +
+      '.kt-fl{display:flex;flex-direction:column;gap:6px}.kt-fl h3{margin:6px 0 0;font-size:14px;color:var(--sub)}' +
+      '.kt-fl button{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid #3b7bd8;border-radius:10px;background:#fff;padding:10px 12px;font-size:16px}' +
+      '.kt-fl button b{white-space:nowrap}.kt-fl button.due{border-color:#e8964a;background:#FFF3E4;color:#7a3300}.kt-fl button.not{color:var(--sub)}' +
+      '.kt-shtop.fare{background:#2f7a5b}';
     document.head.appendChild(s);
   }
   function api(body){
@@ -127,6 +136,7 @@
     if (m.in && !m.out && m.diff) h += '<div class="kt-warn">シフトと違うお店にいるようです。シフト担当に電話してください。（打刻は記録されています）' + telHTML(['シフト担当']) + '</div>';
     if (m.in && !m.out && m.needCheck) h += '<button type="button" class="kt-chk" id="ktChk">体調・身だしなみのチェックをする</button>';
     else if (m.in && m.checked) h += '<p class="kt-note">体調・身だしなみ：チェック済み</p>';
+    h += fareHTML(m);
     h += '<p class="kt-note">12月は試しです。お給料は今までどおりタイムカードで計算します。押した瞬間だけ場所を確かめ、場所は保存しません。</p>';
     return h;
   };
@@ -139,6 +149,8 @@
   // 打刻カードのボタン（入口の bindHome から呼ばれる）
   KT.bind = function () {
     var c = $('ktChk'); if (c) c.onclick = function () { openCheck(); };
+    var fd = $('ktFareDue'); if (fd) fd.onclick = function () { var p = S.me.fare.pending; if (p.length) fareDlg(p[0], null, false); };
+    var fl = $('ktFareList'); if (fl) fl.onclick = function () { fareList(); };
     var b = $('ktBoardWrap'); if (b) bindBoard();
   };
   KT.press = function () {
@@ -166,6 +178,9 @@
       if (r.ok) {
         if (r.kind === '出勤') { S.me.in = { at: r.at, pay: r.pay, where: r.where, res: r.res }; S.me.diff = !!r.diff; S.me.needCheck = !!r.needCheck; }
         else S.me.out = { at: r.at, pay: r.pay };
+        // v1.6：初めてのお店なら、体調・身だしなみのあとに交通費を聞く（チェックがない人はすぐ）
+        S.fareAsk = r.needFare || '';
+        if (r.needFare && S.me.fare && S.me.fare.pending.indexOf(r.needFare) < 0) S.me.fare.pending.push(r.needFare);
         if (r.phones) S.me.phones = r.phones;
         save(); KT.draw();
         if (r.diff) return diffDlg(r);
@@ -175,6 +190,7 @@
         }
         flash(r.msg);
         if (r.kind === '出勤' && r.needCheck) setTimeout(openCheck, 900);
+        else if (S.fareAsk) setTimeout(fareNext, 900);
         if (KT.admin()) KT.loadBoard();
         return;
       }
@@ -244,12 +260,78 @@
         if (nx >= 3) h += '<div class="kt-msg b">身だしなみが<b>3つとも×</b>です。直してから販売を始めてください。マネージャーから連絡があります。</div>';
         if (!h) h = '<div class="kt-msg ok">体調・身だしなみ：すべて○　販売を始めてください。</div>';
         dialog('<div class="kt-col">' + h + '<button type="button" class="primary" id="ktFin">確認しました</button></div>');
-        $('ktFin').onclick = closeDialog;
+        $('ktFin').onclick = function () { closeDialog(); fareNext(); };
       }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。電波のよい所で、もう一度押してください。'); });
     }
     page('health');
   }
   KT.openCheck = openCheck;
+
+  /* ---------- 本人：交通費（ヘルプの人・お店ごとの往復の金額）　v1.6（12/9 【勤怠】16-03・64回目 社長と決定） ----------
+     初めてのお店で出勤したら1回だけ聞く→［入れる］／［あとで入れる］。まだのお店はホームのカードの下に入れるまで出す。
+     「交通費のお店一覧」＝行ったお店・これから行けるお店と往復の金額。押せばいつでも直せる。12月・1月はテスト（お給料は今までどおり） */
+  function fareHTML(m){
+    if (!m.fare || !m.fare.use) return '';
+    var p = m.fare.pending || [], h = '';
+    if (p.length) h += '<button type="button" class="kt-fdue" id="ktFareDue">🚃 交通費がまだのお店があります<small>' + esc(p.slice(0, 3).join('・')) + (p.length > 3 ? ' ほか' + (p.length - 3) + '店' : '') + '　→ 押して往復の金額を入れる</small></button>';
+    h += '<button type="button" class="kt-flink" id="ktFareList">🚃 交通費のお店一覧 ›</button>';
+    return h;
+  }
+  function fareNext(){ var s = S.fareAsk; S.fareAsk = ''; if (s) fareDlg(s, null, false); }
+  function plainBox(){ var box = $('dlgBody'); if (box) box.className = ''; }
+  // fromList：一覧から開いたとき（［やめる］で一覧に戻る）。一覧からでないとき（出勤のあと・ホーム）は［あとで入れる］
+  function fareDlg(store, yen, fromList){
+    plainBox();
+    dialog('<p class="big" style="font-size:18px">' + esc(store) + 'の交通費<br>（往復）はいくらですか？</p>' +
+      '<p class="small">家からこのお店までの、行きと帰りを足した金額を入れてください（ICカードで払う金額）。次からは自動で付きます。</p>' +
+      '<div class="kt-yen"><input id="ktYen" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="' + (yen != null ? esc(String(yen)) : '') + '" placeholder="例 620"><span>円</span></div>' +
+      '<p class="small" id="ktYenMsg" style="color:#c2392b;margin:0"></p>' +
+      '<button type="button" class="primary" id="ktYenGo">' + (yen != null ? 'この金額に直す' : 'この金額で入れる') + '</button>' +
+      '<button type="button" class="sec" id="ktYenLater">' + (fromList ? '◀ 一覧に戻る' : 'あとで入れる') + '</button>');
+    var inp = $('ktYen');
+    $('ktYenLater').onclick = function () {
+      if (fromList) return fareList();
+      dialog('<p class="big" style="font-size:17px">あとで入れてください</p><p class="small">ホームの「交通費がまだのお店があります」から、いつでも入れられます。</p><button type="button" class="primary" id="ktOk">わかりました</button>');
+      $('ktOk').onclick = closeDialog;
+    };
+    $('ktYenGo').onclick = function () {
+      var v = String(inp.value || '').trim();
+      if (!v) { $('ktYenMsg').textContent = '金額を入れてください'; return; }
+      waitDlg('登録しています…');
+      api({ act: 'fare_set', store: store, yen: v }).then(function (r) {
+        if (!r.ok) { fareDlg(store, null, fromList); $('ktYen').value = v; $('ktYenMsg').textContent = r.msg; return; }
+        if (S.me.fare) S.me.fare.pending = r.pending || []; save(); KT.draw();
+        if (fromList) { flash(r.msg); return fareList(); }
+        closeDialog(); flash(r.msg);
+      }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。電波のよい所で、もう一度押してください。'); });
+    };
+  }
+  function fareList(){
+    waitDlg('読んでいます…');
+    api({ act: 'fare_list' }).then(function (r) {
+      if (!r.ok) return alertMsg(r.msg);
+      var row = function (x, cls) {
+        return '<button type="button" class="' + cls + '" data-kfs="' + esc(x.store) + '" data-kfy="' + (x.yen != null ? x.yen : '') + '"><span>' + esc(x.store) + '</span><b>' +
+          (x.yen != null ? '往復 ' + Number(x.yen).toLocaleString() + '円 ✎' : cls === 'due' ? 'まだ → 入れる' : '入れる') + '</b></button>';
+      };
+      var went = r.went.map(function (x) { return row(x, x.yen == null ? 'due' : ''); }).join('');
+      var other = r.other.map(function (x) { return row(x, 'not'); }).join('');
+      dialog('<div class="kt-shtop fare"><div><b>🚃 交通費のお店一覧</b><small>往復の金額・押すといつでも直せます</small></div><button type="button" class="x" id="ktFlX" aria-label="閉じる">×</button></div>' +
+        '<div class="kt-shbody"><div class="kt-fl">' +
+        '<h3>行ったお店・金額を入れたお店</h3>' + (went || '<p class="kt-note">まだありません</p>') +
+        '<h3>これから行けるお店（先に入れておくこともできます）</h3>' + (other || '<p class="kt-note">ありません</p>') +
+        '<p class="kt-note">12月・1月は試しです。お給料の交通費は今までどおりです。</p></div></div>' +
+        '<div class="kt-shfoot"><button type="button" class="sec" id="ktFlClose">閉じる</button></div>');
+      var box = $('dlgBody'); if (box) box.className = 'kt-sheet';
+      var end = function () { plainBox(); closeDialog(); };
+      $('ktFlX').onclick = end; $('ktFlClose').onclick = end;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kfs]'), function (b) {
+        b.onclick = function () { var y = b.getAttribute('data-kfy'); fareDlg(b.getAttribute('data-kfs'), y === '' ? null : Number(y), true); };
+      });
+    }).catch(function (e) { if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。'); });
+  }
+  KT.fareList = fareList;
+
 
   /* ---------- 管理のホーム（シフト担当・マネージャー・社長。パルナビのホームの一番上） ---------- */
   var LAB = { open: '販売員未定', none: '未打刻', diff: 'シフトと違う店', late: '遅刻', 'in': '出勤', wait: 'まだ時間前' };
