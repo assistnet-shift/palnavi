@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.7 2026-12-13（v1.7：【勤怠】16-04・66〜67回目 右上の「未出勤◯名」＝管理者だけ・どの画面にも・点滅せず出た瞬間に1回だけふわっと・一覧に［対応済み］［シフト表で直す］）／v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -112,7 +112,7 @@
     api({ act: 'me' }).then(function (r) {
       if (!r.ok) return;
       S.me = Object.assign({ no: me.no }, r); save(); KT.draw();
-      if (r.role) KT.loadBoard();
+      if (r.role) { KT.loadBoard(); KT.missStart(); }
     }).catch(function () {});
   };
   KT.draw = function () {
@@ -530,5 +530,113 @@
       }).catch(function (e) { fxEnd(); if (String(e && e.message) !== 'relogin') alertMsg('つながりませんでした。'); });
     });
   }
+
+  /* ---------- 右上の「未出勤◯名」（v1.7：【勤怠】16-04・66〜67回目） ----------
+     管理者（シフト担当・マネージャー・社長）だけ。パルナビのどの画面にも右上に小さく出す（入口のページの上に重ねる＝中のシステムの画面でも出る）。
+     数える・消すの決まりは勤怠の 未出勤.gs。出し方は点滅せず、出た瞬間（人数が増えたとき）に1回だけふわっと大きくなる（67回目）。
+     一覧：［対応済み］（灰色で残り、出勤したら消える）／［シフト表で直す］（その日の日別シフトを開き、未出勤の人に赤い印＝シフトの m）。 */
+  var MS = { timer: null, last: null, shown: 0, busy: false };
+  function msTok(){ var v = me || (typeof loadIn === 'function' ? loadIn() : null); return v && v.tok ? v : null; }
+  // 今日、勤怠の「管理のホーム」に役割がある人か（ホームで聞いた答えをスマホに残してある。シフトなどの画面ではそれを見る）
+  function msMgr(){
+    var v = msTok(); if (!v) return false;
+    if (S.me && S.me.no === v.no) return !!S.me.role;
+    try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); return !!(x && x.no === v.no && x.d === today() && x.m && x.m.role); } catch (e) { return false; }
+  }
+  function msCss(){
+    if (document.getElementById('msCss')) return;
+    var s = document.createElement('style'); s.id = 'msCss';
+    s.textContent =
+      '#msPill{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:25;font:inherit;font-family:var(--round);font-weight:800;font-size:13px;line-height:1;' +
+      'border:2px solid #c2392b;background:#fff;color:#c2392b;border-radius:999px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;gap:6px;align-items:center}' +
+      '#msPill[hidden]{display:none}#msPill.gray{border-color:#9a9a9a;color:#6b6b6b}#msPill i{font-style:normal;color:#6b6b6b;font-weight:700}' +
+      '#msPill.pop{animation:msPop .7s ease-out 1}' +
+      '@keyframes msPop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}' +
+      '@media (prefers-reduced-motion:reduce){#msPill.pop{animation:none}}' +
+      '.ms-h{margin:0;font-family:var(--round);font-size:19px;text-align:left}.ms-h small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}' +
+      '.ms-list{display:flex;flex-direction:column;gap:8px;text-align:left;max-height:60dvh;overflow-y:auto}' +
+      '.ms-row{border:2px solid #c2392b;background:#fff6f5;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}' +
+      '.ms-row.ack{border-color:#cfcfcf;background:#f2f2f2;color:#6b6b6b}' +
+      '.ms-who{font-size:16px;line-height:1.35}.ms-who b{font-weight:800}.ms-who small{font-size:13px;margin-left:6px}.ms-who em{font-style:normal;font-size:12px;font-weight:800;margin-left:6px;color:#6b6b6b}' +
+      '.ms-btns{display:flex;gap:8px}.ms-btns button{font:inherit;font-weight:800;font-size:15px;min-height:44px;border-radius:10px;flex:1}' +
+      '.ms-btns .ok{border:2px solid #9a9a9a;background:#fff;color:#4a4a4a}.ms-btns .fix{border:2px solid #3b7bd8;background:#fff;color:#1f5fbf}' +
+      '.ms-note{font-size:12px;color:var(--sub);text-align:left;margin:0;line-height:1.5}';
+    document.head.appendChild(s);
+  }
+  function msPill(){
+    var b = document.getElementById('msPill');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'msPill'; b.hidden = true; b.onclick = msOpen; document.body.appendChild(b); }
+    return b;
+  }
+  function msDraw(r){
+    var b = msPill();
+    if (!r || !r.show || r.off || r.down || (!r.miss.length && !r.acked.length)) { b.hidden = true; MS.shown = 0; return; }
+    var n = r.miss.length, a = r.acked.length;
+    b.className = n ? '' : 'gray';
+    b.innerHTML = (n ? '未出勤 ' + n + '名' : '') + (n && a ? '<i>／</i>' : '') + (a ? (n ? '<i>対応済み ' + a + '名</i>' : '対応済み ' + a + '名') : '');
+    var was = b.hidden; b.hidden = false;
+    if (n && (was || n > MS.shown)) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }   // 出た瞬間・増えたときに1回だけ
+    MS.shown = n;
+  }
+  function msAsk(act, extra){
+    var v = msTok(); if (!v || !u()) return Promise.resolve(null);
+    var body = Object.assign({ act: act, tok: v.tok, fresh: 1 }, extra || {});
+    return post(u(), body).then(function (r) { return r && r.ok ? r : null; });
+  }
+  function msLoad(){
+    if (MS.busy || document.visibilityState === 'hidden') return;
+    MS.busy = true;
+    msAsk('miss_list').then(function (r) {
+      MS.busy = false;
+      if (r && r.show === false) { KT.missStop(); return; }   // 管理者でない
+      if (r) { MS.last = r; msDraw(r); }
+    }).catch(function () { MS.busy = false; });
+  }
+  function msRowHTML(x, ack){
+    return '<div class="ms-row' + (ack ? ' ack' : '') + '"><div class="ms-who"><b>' + esc(x.store) + '</b>　' + esc(x.name) + 'さん' +
+      (x.start ? '<small>' + esc(hmS(x.start)) + '〜</small>' : '') + (ack ? '<em>対応済み</em>' : '') + '</div>' +
+      '<div class="ms-btns">' + (ack ? '' : '<button type="button" class="ok" data-msa="' + esc(x.sid) + '">対応済み</button>') +
+      '<button type="button" class="fix" data-msf="1">シフト表で直す</button></div></div>';
+  }
+  function msList(r){
+    if (!r || (!r.miss.length && !r.acked.length)) {
+      dialog('<p class="big">いま未出勤の人はいません</p><div class="row"><button type="button" class="primary" id="msX">閉じる</button></div>');
+      document.getElementById('msX').onclick = closeDialog; return;
+    }
+    var h = '<h2 class="ms-h">' + (r.miss.length ? '未出勤 ' + r.miss.length + '名' : '対応済み ' + r.acked.length + '名') + '<small>' + esc(hmS(r.hm)) + ' 時点</small></h2>' +
+      '<div class="ms-list">' + r.miss.map(function (x) { return msRowHTML(x, false); }).join('') + r.acked.map(function (x) { return msRowHTML(x, true); }).join('') + '</div>' +
+      '<p class="ms-note">対応済み＝電話して「向かっています」のとき（出勤を押したら消えます）。休み・代わりはシフト表で直すと、ここから自動で消えます。</p>' +
+      '<div class="row"><button type="button" class="sec" id="msX">閉じる</button></div>';
+    dialog(h);
+    document.getElementById('msX').onclick = closeDialog;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-msa]'), function (bt) {
+      bt.onclick = function () {
+        bt.disabled = true; bt.textContent = '記録しています…';
+        msAsk('miss_ack', { sid: bt.getAttribute('data-msa') }).then(function (x) { if (x) { MS.last = x; msDraw(x); msList(x); } else { bt.disabled = false; bt.textContent = '対応済み'; } })
+          .catch(function () { bt.disabled = false; bt.textContent = '対応済み'; });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-msf]'), function (bt) {
+      bt.onclick = function () {
+        var ids = r.miss.concat(r.acked).map(function (x) { return x.sid; }).join(',');
+        closeDialog();
+        if (typeof openApp === 'function') openApp('shift', 'v=day&d=' + encodeURIComponent(r.d) + '&m=' + encodeURIComponent(ids));
+      };
+    });
+  }
+  function msOpen(){
+    if (MS.last) msList(MS.last);
+    msAsk('miss_list').then(function (r) { if (r && r.show) { MS.last = r; msDraw(r); if (!document.getElementById('dlg').hidden && document.querySelector('.ms-h, #msX')) msList(r); } }).catch(function () {});
+  }
+  // どの画面でも呼ぶ（ホーム・システムを開いたとき）。管理者でなければ何もしない。朝7時〜午後2時に1分ごと
+  KT.missStart = function () {
+    if (!u() || !msMgr() || MS.timer) return;
+    msCss(); msPill();
+    var tick = function () { var t = jst(), m = t.getHours() * 60 + t.getMinutes(); if (m >= 7 * 60 && m <= 14 * 60 + 1) msLoad(); else msDraw(null); };
+    tick(); MS.timer = setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && MS.timer) tick(); });
+  };
+  KT.missStop = function () { if (MS.timer) { clearInterval(MS.timer); MS.timer = null; } msDraw(null); };
+  KT._MS = MS;   // テスト用
   KT._S = S;   // テスト用
 })();
