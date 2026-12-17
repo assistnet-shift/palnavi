@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.8 2026-12-17（v1.8：【勤怠】16-05・69回目 右上の未出勤に過ぎた日の分も出す＝12/18の分から・処理するまで一日中・日付つきで今日の分の下・ボタンは［シフト表で直す］だけ・右上は「未出勤 ◯名／過ぎた日 ◯名」）／v1.7 2026-12-13（v1.7：【勤怠】16-04・66〜67回目 右上の「未出勤◯名」＝管理者だけ・どの画面にも・点滅せず出た瞬間に1回だけふわっと・一覧に［対応済み］［シフト表で直す］）／v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.9 2026-12-17（v1.9：【勤怠】16-05・68回目④ 本人の打刻カード＝シフトの始まりの時刻を過ぎても出勤を押していなければ赤くして「まだ出勤を押していません」・押せば消える・シフトで休みになれば消える（5分ごとに読み直す））／v1.8 2026-12-17（v1.8：【勤怠】16-05・69回目 右上の未出勤に過ぎた日の分も出す＝12/18の分から・処理するまで一日中・日付つきで今日の分の下・ボタンは［シフト表で直す］だけ・右上は「未出勤 ◯名／過ぎた日 ◯名」）／v1.7 2026-12-13（v1.7：【勤怠】16-04・66〜67回目 右上の「未出勤◯名」＝管理者だけ・どの画面にも・点滅せず出た瞬間に1回だけふわっと・一覧に［対応済み］［シフト表で直す］）／v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -19,6 +19,7 @@
     if (document.getElementById('ktcss')) return;
     var s = document.createElement('style'); s.id = 'ktcss';
     s.textContent =
+'.punch.late{background:#c2392b;box-shadow:0 3px 0 #8a2a1f}.kt-late{display:block;margin:0 0 6px;padding:8px 12px;border-radius:10px;background:#fbe5e2;color:#c2392b;font-weight:800;font-size:15px}' +
       '.kt-note{font-size:12px;color:var(--sub);margin:4px 2px 0}' +
       '.kt-chk{font:inherit;font-family:var(--round);font-weight:800;font-size:16px;width:100%;margin-top:8px;border:2px solid var(--orange);background:#fff;color:#A85A26;border-radius:12px;padding:12px;min-height:48px}' +
       '.kt-warn{margin-top:8px;border:2px solid #e8964a;background:#FFF3E4;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5}' +
@@ -128,11 +129,31 @@
     if (p.how === '巡回') return '今日 巡回';
     return '今日 ' + esc(p.store) + (p.start ? ' ' + hmS(p.start) + '〜' : '');
   }
+  // 始まりの時刻を過ぎてもまだ出勤を押していない（68回目④。時刻のない巡回は出さない。過ぎた日は本人は何もしない＝今日だけ）
+  function lateNow(m){
+    if (!m || m.in || !m.plan || !m.plan.start) return false;
+    var st = toMin(m.plan.start), t = jst();
+    return st != null && t.getHours() * 60 + t.getMinutes() >= st;
+  }
+  KT._late = lateNow;   // テスト用
+  // 赤い表示のために、出勤前は1分ごとに描き直し、5分ごとにシフトを読み直す（田知本さんが休みにしたら消すため）
+  var LT = { timer: null, n: 0 };
+  function lateTick(){
+    var m = S.me; if (!KT.on() || !m || m.in || !m.plan) return;
+    LT.n++;
+    var was = !!$('ktLate'), now = lateNow(m);
+    if (now !== was) KT.draw();
+    if (now && LT.n % 5 === 0 && document.visibilityState !== 'hidden') {
+      api({ act: 'me' }).then(function (r) { if (r && r.ok && S.me && S.me.no === me.no) { S.me = Object.assign({ no: me.no }, r); save(); KT.draw(); } }).catch(function () {});
+    }
+  }
   KT.punchHTML = function () {
+    if (!LT.timer) LT.timer = setInterval(lateTick, 60000);
     var m = S.me, h = '';
     var anywhere = m.work === '責任者' || (m.plan && m.plan.how === '巡回');
     if (m.out) h = '<button type="button" class="punch done"><span class="msg">今日はおつかれさまでした<small>出勤 ' + hmS(m.in.at || m.in.pay) + '　退勤 ' + hmS(m.out.at || m.out.pay) + '</small></span></button>';
     else if (m.in) h = '<button type="button" class="punch out" id="pbtn"><span class="msg">出勤 ' + hmS(m.in.at || m.in.pay) + (m.in.where && m.in.where !== '巡回' ? '　' + esc(m.in.where) : '') + '<small>仕事が終わってから押してください</small></span><span class="gox">退勤する ›</span></button>';
+    else if (lateNow(m)) h = '<p class="kt-late" id="ktLate">まだ出勤を押していません</p><button type="button" class="punch late" id="pbtn"><span class="msg">' + placeLine(m) + '<small>' + (anywhere ? 'どこで押しても大丈夫です' : 'お店に着いたらすぐ押してください') + '</small></span><span class="gox">出勤する ›</span></button>';
     else h = '<button type="button" class="punch" id="pbtn"><span class="msg">' + placeLine(m) + '<small>' + (anywhere ? 'どこで押しても大丈夫です' : 'お店に着いてから押してください') + '</small></span><span class="gox">出勤する ›</span></button>';
     if (m.in && !m.out && m.diff) h += '<div class="kt-warn">シフトと違うお店にいるようです。シフト担当に電話してください。（打刻は記録されています）' + telHTML(['シフト担当']) + '</div>';
     if (m.in && !m.out && m.needCheck) h += '<button type="button" class="kt-chk" id="ktChk">体調・身だしなみのチェックをする</button>';
