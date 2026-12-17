@@ -1,5 +1,5 @@
 /* パルナビ入口 v9：勤怠（打刻・体調と身だしなみ・管理のホーム・時間を直す）
-   版：kintai.js v1.7 2026-12-13（v1.7：【勤怠】16-04・66〜67回目 右上の「未出勤◯名」＝管理者だけ・どの画面にも・点滅せず出た瞬間に1回だけふわっと・一覧に［対応済み］［シフト表で直す］）／v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
+   版：kintai.js v1.8 2026-12-17（v1.8：【勤怠】16-05・69回目 右上の未出勤に過ぎた日の分も出す＝12/18の分から・処理するまで一日中・日付つきで今日の分の下・ボタンは［シフト表で直す］だけ・右上は「未出勤 ◯名／過ぎた日 ◯名」）／v1.7 2026-12-13（v1.7：【勤怠】16-04・66〜67回目 右上の「未出勤◯名」＝管理者だけ・どの画面にも・点滅せず出た瞬間に1回だけふわっと・一覧に［対応済み］［シフト表で直す］）／v1.6 2026-12-09（v1.6：【勤怠】16-03・64回目 ヘルプの人の交通費＝初めてのお店で出勤したら往復の金額を聞く［入れる］／［あとで入れる］・まだのお店があればホームの「交通費のお店一覧」のボタンが黄色の枠と「まだ ◯店」（ボタンは1つ）・一覧でいつでも直せる。12月・1月はテスト。v1.5.3：v1.5.3：【シフト】35-03 入口の急な休みの相談で電話を出すため KT.telHTML を外から使えるように（打刻の動きは変えていない）。v1.5.2：理由の画面では日付は見るだけ。v1.5.1：v1.5.1：iPhoneで日付の欄が右にはみ出さない。v1.5：v1.5：触れる所は青い枠・変えた所はオレンジ・理由の画面に「理由を選んでください」・日付は下の行。v1.4（15-04）：「時間を直す」→「代わりに打刻（押し忘れ・押し間違い）」・上に帯・下にボタン固定で1画面・トップは今日の問題だけで一番下に文字のリンク・押していない欄は空のまま・出勤を押していない人も場所の欄。【勤怠】15-02。12月にヘルプの人で試す分。v1.1：お店のマスを押すとポップアップ。v1.2（15-03）：時間を直すの時刻はスマホの時刻の欄（くるくる）・最初は本人が押した時刻・出勤の場所も一緒に直せる。v1.3：時刻の欄が枠からはみ出さない・退勤でお店から離れていたらひと言）
    正本の決まり：32のナレッジ「勤怠_仕様と進捗」3.・49回目。画面の形はデモ（本人の画面第16版・管理のホーム第9版）
    しくみ：勤怠のプログラム（KINTAI_URL）に確認済みの印（tok）を付けて聞く。勤怠の「人ごとの設定」で「試す」に○がある人だけ本物の打刻、
            ほかの人は今までどおり見本。管理のホームは「管理のホーム」に役割（シフト担当・マネージャー・社長）がある人だけ。
@@ -560,7 +560,9 @@
       '.ms-who{font-size:16px;line-height:1.35}.ms-who b{font-weight:800}.ms-who small{font-size:13px;margin-left:6px}.ms-who em{font-style:normal;font-size:12px;font-weight:800;margin-left:6px;color:#6b6b6b}' +
       '.ms-btns{display:flex;gap:8px}.ms-btns button{font:inherit;font-weight:800;font-size:15px;min-height:44px;border-radius:10px;flex:1}' +
       '.ms-btns .ok{border:2px solid #9a9a9a;background:#fff;color:#4a4a4a}.ms-btns .fix{border:2px solid #3b7bd8;background:#fff;color:#1f5fbf}' +
-      '.ms-note{font-size:12px;color:var(--sub);text-align:left;margin:0;line-height:1.5}';
+      '.ms-note{font-size:12px;color:var(--sub);text-align:left;margin:0;line-height:1.5}' +
+      '#msPill b{font-weight:800;color:#8a2a1f}.ms-day{margin:6px 0 0;font-family:var(--round);font-size:15px;font-weight:800;color:#8a2a1f;text-align:left}' +
+      '.ms-row.past{border-color:#8a2a1f;background:#fdf0ee}';
     document.head.appendChild(s);
   }
   function msPill(){
@@ -570,43 +572,65 @@
   }
   function msDraw(r){
     var b = msPill();
-    if (!r || !r.show || r.off || r.down || (!r.miss.length && !r.acked.length)) { b.hidden = true; MS.shown = 0; return; }
-    var n = r.miss.length, a = r.acked.length;
-    b.className = n ? '' : 'gray';
-    b.innerHTML = (n ? '未出勤 ' + n + '名' : '') + (n && a ? '<i>／</i>' : '') + (a ? (n ? '<i>対応済み ' + a + '名</i>' : '対応済み ' + a + '名') : '');
+    var n = r && r.miss ? r.miss.length : 0, a = r && r.acked ? r.acked.length : 0, p = r && r.pastN ? r.pastN : 0;
+    if (!r || !r.show || (!n && !a && !p)) { b.hidden = true; MS.shown = 0; MS.shownP = 0; return; }
+    b.className = (n || p) ? '' : 'gray';
+    var parts = [];
+    if (n) parts.push('未出勤 ' + n + '名');
+    if (a) parts.push(n || p ? '<i>対応済み ' + a + '名</i>' : '対応済み ' + a + '名');
+    if (p) parts.push('<b>過ぎた日 ' + p + '名</b>');
+    b.innerHTML = parts.join('<i>／</i>');
     var was = b.hidden; b.hidden = false;
-    if (n && (was || n > MS.shown)) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }   // 出た瞬間・増えたときに1回だけ
-    MS.shown = n;
+    if ((n || p) && (was || n > MS.shown || p > (MS.shownP || 0))) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }   // 出た瞬間・増えたときに1回だけ
+    MS.shown = n; MS.shownP = p;
   }
   function msAsk(act, extra){
     var v = msTok(); if (!v || !u()) return Promise.resolve(null);
     var body = Object.assign({ act: act, tok: v.tok, fresh: 1 }, extra || {});
     return post(u(), body).then(function (r) { return r && r.ok ? r : null; });
   }
-  function msLoad(){
+  function msLoad(freshPast){
     if (MS.busy || document.visibilityState === 'hidden') return;
     MS.busy = true;
-    msAsk('miss_list').then(function (r) {
+    msAsk('miss_list', freshPast ? { freshPast: 1 } : null).then(function (r) {
       MS.busy = false;
       if (r && r.show === false) { KT.missStop(); return; }   // 管理者でない
       if (r) { MS.last = r; msDraw(r); }
     }).catch(function () { MS.busy = false; });
   }
-  function msRowHTML(x, ack){
+  function msRowHTML(x, ack, past){
+    if (past) return '<div class="ms-row past"><div class="ms-who"><b>' + esc(x.store) + '</b>　' + esc(x.name) + 'さん' +
+      (x.start ? '<small>' + esc(hmS(x.start)) + '〜</small>' : '') + '</div></div>';
     return '<div class="ms-row' + (ack ? ' ack' : '') + '"><div class="ms-who"><b>' + esc(x.store) + '</b>　' + esc(x.name) + 'さん' +
       (x.start ? '<small>' + esc(hmS(x.start)) + '〜</small>' : '') + (ack ? '<em>対応済み</em>' : '') + '</div>' +
       '<div class="ms-btns">' + (ack ? '' : '<button type="button" class="ok" data-msa="' + esc(x.sid) + '">対応済み</button>') +
       '<button type="button" class="fix" data-msf="1">シフト表で直す</button></div></div>';
   }
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  function msDay(ymd){ var m = String(ymd).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return esc(ymd); var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])); return Number(m[2]) + '/' + Number(m[3]) + '（' + WD[d.getDay()] + '）'; }
+  function msGo(d, ids){ closeDialog(); if (typeof openApp === 'function') openApp('shift', 'v=day&d=' + encodeURIComponent(d) + '&m=' + encodeURIComponent(ids)); }
   function msList(r){
-    if (!r || (!r.miss.length && !r.acked.length)) {
+    var past = (r && r.past ? r.past : []).filter(function (x) { return x.miss && x.miss.length; });
+    var n = r && r.miss ? r.miss.length : 0, a = r && r.acked ? r.acked.length : 0;
+    if (!r || (!n && !a && !past.length)) {
       dialog('<p class="big">いま未出勤の人はいません</p><div class="row"><button type="button" class="primary" id="msX">閉じる</button></div>');
       document.getElementById('msX').onclick = closeDialog; return;
     }
-    var h = '<h2 class="ms-h">' + (r.miss.length ? '未出勤 ' + r.miss.length + '名' : '対応済み ' + r.acked.length + '名') + '<small>' + esc(hmS(r.hm)) + ' 時点</small></h2>' +
-      '<div class="ms-list">' + r.miss.map(function (x) { return msRowHTML(x, false); }).join('') + r.acked.map(function (x) { return msRowHTML(x, true); }).join('') + '</div>' +
-      '<p class="ms-note">対応済み＝電話して「向かっています」のとき（出勤を押したら消えます）。休み・代わりはシフト表で直すと、ここから自動で消えます。</p>' +
-      '<div class="row"><button type="button" class="sec" id="msX">閉じる</button></div>';
+    var h = '';
+    if (n || a) {
+      h += '<h2 class="ms-h">' + (n ? '未出勤 ' + n + '名' : '対応済み ' + a + '名') + '<small>今日 ' + esc(hmS(r.hm)) + ' 時点</small></h2>' +
+        '<div class="ms-list">' + r.miss.map(function (x) { return msRowHTML(x, false); }).join('') + r.acked.map(function (x) { return msRowHTML(x, true); }).join('') + '</div>' +
+        '<p class="ms-note">対応済み＝電話して「向かっています」のとき（出勤を押したら消えます）。休み・代わりはシフト表で直すと、ここから自動で消えます。</p>';
+    }
+    if (past.length) {
+      h += '<h2 class="ms-h">過ぎた日 ' + r.pastN + '名<small>処理するまで出ます</small></h2><div class="ms-list">' +
+        past.map(function (g, i) {
+          return '<p class="ms-day">' + msDay(g.d) + '</p>' + g.miss.map(function (x) { return msRowHTML(x, false, true); }).join('') +
+            '<div class="ms-btns"><button type="button" class="fix" data-msp="' + i + '">' + msDay(g.d) + 'のシフト表で直す</button></div>';
+        }).join('') + '</div>' +
+        '<p class="ms-note">休みだった人はシフト表で休みにしてください。来ていたのに押し忘れた人は、勤怠の打刻の直しで出勤を入れてください。どちらかをすると、ここから消えます。</p>';
+    }
+    h += '<div class="row"><button type="button" class="sec" id="msX">閉じる</button></div>';
     dialog(h);
     document.getElementById('msX').onclick = closeDialog;
     Array.prototype.forEach.call(document.querySelectorAll('[data-msa]'), function (bt) {
@@ -617,24 +641,25 @@
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-msf]'), function (bt) {
-      bt.onclick = function () {
-        var ids = r.miss.concat(r.acked).map(function (x) { return x.sid; }).join(',');
-        closeDialog();
-        if (typeof openApp === 'function') openApp('shift', 'v=day&d=' + encodeURIComponent(r.d) + '&m=' + encodeURIComponent(ids));
-      };
+      bt.onclick = function () { msGo(r.d, r.miss.concat(r.acked).map(function (x) { return x.sid; }).join(',')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-msp]'), function (bt) {
+      bt.onclick = function () { var g = past[Number(bt.getAttribute('data-msp'))]; msGo(g.d, g.miss.map(function (x) { return x.sid; }).join(',')); };
     });
   }
   function msOpen(){
     if (MS.last) msList(MS.last);
-    msAsk('miss_list').then(function (r) { if (r && r.show) { MS.last = r; msDraw(r); if (!document.getElementById('dlg').hidden && document.querySelector('.ms-h, #msX')) msList(r); } }).catch(function () {});
+    msAsk('miss_list', { freshPast: 1 }).then(function (r) { if (r && r.show) { MS.last = r; msDraw(r); if (!document.getElementById('dlg').hidden && document.querySelector('.ms-h, #msX')) msList(r); } }).catch(function () {});
   }
-  // どの画面でも呼ぶ（ホーム・システムを開いたとき）。管理者でなければ何もしない。朝7時〜午後2時に1分ごと
+  // どの画面でも呼ぶ（ホーム・システムを開いたとき）。管理者でなければ何もしない。
+  // 朝7時〜午後2時は1分ごと（今日の分）。それ以外の時間も5分ごとに聞く（過ぎた日の分は一日中出すため・v1.8）
   KT.missStart = function () {
     if (!u() || !msMgr() || MS.timer) return;
     msCss(); msPill();
-    var tick = function () { var t = jst(), m = t.getHours() * 60 + t.getMinutes(); if (m >= 7 * 60 && m <= 14 * 60 + 1) msLoad(); else msDraw(null); };
-    tick(); MS.timer = setInterval(tick, 60000);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && MS.timer) tick(); });
+    var cnt = 0;
+    var tick = function (freshPast) { var t = jst(), m = t.getHours() * 60 + t.getMinutes(); if ((m >= 7 * 60 && m <= 14 * 60 + 1) || freshPast || cnt % 5 === 0) msLoad(freshPast); cnt++; };
+    tick(true); MS.timer = setInterval(function () { tick(false); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && MS.timer) tick(true); });   // シフトから戻ったら過ぎた日も読み直す
   };
   KT.missStop = function () { if (MS.timer) { clearInterval(MS.timer); MS.timer = null; } msDraw(null); };
   KT._MS = MS;   // テスト用
